@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>从零跑通微信小程序云开发 · 纸鸢的笔记</title>
+<meta name="description" content="第一次做微信小程序云开发项目踩过的 5 个坑：环境、云函数、数据库权限、真机调试与 setData 时机。" />
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23FAF6ED'/%3E%3Cpath d='M16 7l7 6-7 12-7-12 7-6z' fill='none' stroke='%23C0894F' stroke-width='1.6' stroke-linejoin='round'/%3E%3Cpath d='M16 7v18M9 13h14' stroke='%23C0894F' stroke-width='1.1' opacity='.55'/%3E%3C/svg%3E" />
+<meta name="theme-color" content="#FAF6ED" />
+  <script>document.documentElement.classList.add("js");</script>
+<link rel="stylesheet" href="../assets/css/style.css" />
+</head>
+<body data-page="writing">
+
+<div class="ambient"></div>
+<div class="grid-lines"></div>
+<div class="cursor-glow" id="cursorGlow"></div>
+
+<header class="site-head">
+  <nav class="nav-inner">
+    <a class="brand" href="../index.html">
+      <i class="dot"></i>
+      <span>纸鸢</span>
+      <small>/ 2026</small>
+    </a>
+    <div class="nav-links">
+      <a href="../index.html" data-nav="home">HOME</a>
+      <a href="../about.html" data-nav="about">ABOUT</a>
+      <a href="../skills.html" data-nav="skills">SKILLS</a>
+      <a href="../works.html" data-nav="works">WORKS</a>
+      <a href="../writing.html" data-nav="writing">WRITING</a>
+    </div>
+    <div class="nav-actions">
+      <button class="nav-toggle" aria-label="打开菜单" aria-expanded="false"><span></span></button>
+    </div>
+  </nav>
+</header>
+
+<main class="page">
+
+  <article class="wrap" style="padding-top: 64px;">
+    <div class="crumbs">
+      <a href="../writing.html" style="color: var(--muted);">WRITING</a>
+      <span style="opacity:.4">/</span> <b>MINI PROGRAM</b>
+    </div>
+
+    <p class="eyebrow">踩坑记录</p>
+    <h1 class="sec-title" style="font-size: clamp(26px, 4vw, 40px); letter-spacing: -0.8px;">
+      从零跑通一个微信小程序云开发项目：我踩过的 5 个坑
+    </h1>
+
+    <div class="article-meta">
+      <span>2026 · 11 · 18</span>
+      <span>约 8 min 阅读</span>
+      <span>微信小程序 / 云开发</span>
+      <span style="color: var(--green);">已发布</span>
+    </div>
+
+    <div class="article">
+
+      <p>
+        这是我第一次做真正要给别人用的小程序。以前写的都是课程作业：本地跑通、交上去、结束。
+        但「漳师小绿行」要上线给同学用，于是所有文档里一笔带过的细节，都变成了我的深夜问题。
+      </p>
+      <p>
+        下面这 5 个坑，每一个都让我卡了至少一小时。如果你也在做第一个云开发项目，希望能帮你省下这几个小时。
+      </p>
+
+      <h2>坑 1：没有指定 env，云函数「找不到」</h2>
+      <p>
+        初始化 <code>wx.cloud.init()</code> 时如果不传 <code>env</code>，在只有一个环境时通常没事，
+        但一旦你建了测试环境和正式环境，就会随机连到另一个环境，表现为「数据明明有，就是查不到」。
+        正确做法是把环境 ID 写死，或者从配置文件读取：
+      </p>
+      <pre><code>// app.js
+App({
+  onLaunch() {
+    if (!wx.cloud) {
+      console.error("请使用 2.2.3 或以上的基础库");
+      return;
+    }
+    wx.cloud.init({
+      env: "your-env-id",   // 不要省略，不要用默认环境
+      traceUser: true
+    });
+  }
+});</code></pre>
+      <p>
+        环境 ID 在云开发控制台顶部能看到，形如 <code>prod-1a2b3c</code>。
+      </p>
+
+      <h2>坑 2：云函数忘记装依赖</h2>
+      <p>
+        新建云函数后，目录里只有一个 <code>index.js</code> 和 <code>package.json</code>，
+        但没有 <code>node_modules</code>。这时候调用会报 <code>Cannot find module 'wx-server-sdk'</code>。
+        在云函数目录上右键 →「在终端中打开」，然后：
+      </p>
+      <pre><code>npm install --save wx-server-sdk@latest</code></pre>
+      <p>
+        安装完记得右键「上传并部署：云端安装依赖」，否则本地装了、云端还是没有。
+        这一步我第一次漏了，调试了半小时才发现是部署方式的问题。
+      </p>
+
+      <h2>坑 3：数据库权限默认只给创建者</h2>
+      <p>
+        这个是最坑的。云数据库新建集合后，默认权限是 <strong>「仅创建者可读写」</strong>。
+        于是你在开发者工具里手动加的数据（创建者是你），真机上用另一个微信号打开，列表就是空的。
+      </p>
+      <blockquote>
+        <p>
+          现象：模拟器有数据，真机没有；换个账号登录也没有。原因不是代码，是权限。
+        </p>
+      </blockquote>
+      <p>按需求改成合适的权限：</p>
+      <ul>
+        <li>公告、点位这类公共数据 → 「所有用户可读，仅创建者可写」</li>
+        <li>用户自己的记录 → 保持「仅创建者可读写」，用 <code>_openid</code> 过滤</li>
+        <li>需要复杂逻辑的读写 → 全部走云函数，用管理员权限操作</li>
+      </ul>
+      <pre><code>// 云函数中查询（拥有管理员权限，不受集合权限限制）
+const cloud = require("wx-server-sdk");
+cloud.init({ env: cloud.DYNAMIC_CURRENT_ENV });
+const db = cloud.database();
+
+exports.main = async (event) => {
+  const res = await db.collection("spots").limit(20).get();
+  return { ok: true, data: res.data };
+};</code></pre>
+
+      <h2>坑 4：真机白屏，模拟器正常</h2>
+      <p>
+        模拟器跑得好好的，扫码预览一片白。我遇到的原因有三个，按概率排序：
+      </p>
+      <ol>
+        <li><strong>基础库版本</strong>：用了新 API，但手机上的微信基础库版本低。去「详情 → 本地设置」把调试基础库调到较低版本复现一下。</li>
+        <li><strong>异步数据未处理空值</strong>：页面 <code>onLoad</code> 里请求还没回来就渲染，模板里 <code>{{list[0].name}}</code> 直接报错。</li>
+        <li><strong>图片/接口域名未配置</strong>：真机不校验域名只在开发版生效，正式版必须配 <code>request</code> 合法域名。</li>
+      </ol>
+      <p>
+        排查方法：真机打开调试（vConsole），看第一条红色报错，不要猜。
+      </p>
+
+      <h2>坑 5：setData 的时机</h2>
+      <p>
+        我最初写成了这样：
+      </p>
+      <pre><code>// 错误示范：await 之后直接用 this.data 里的旧值
+onLoad() {
+  this.loadSpots();
+  this.calcDistance();   // 此时 spots 还是空的
+}</code></pre>
+      <p>
+        <code>setData</code> 是异步的，而且 <code>this.data</code> 的更新并不保证在下一行代码执行前完成。
+        正确做法是把依赖数据的逻辑放进 <code>setData</code> 的回调，或者用 <code>await</code> 串起来：
+      </p>
+      <pre><code>async onLoad() {
+  const spots = await this.fetchSpots();
+  this.setData({ spots }, () => {
+    this.calcDistance();   // 数据已就绪
+  });
+}</code></pre>
+
+      <h2>小结</h2>
+      <p>
+        这 5 个坑有一个共同点：<strong>都不是语法问题，而是「环境与时机」问题</strong>。
+        语法错误编译器会告诉你，环境问题只能靠日志和对比实验去找。
+      </p>
+      <p>
+        所以现在我的习惯是：任何「本地正常、真机异常」的问题，第一步先打开 vConsole 看日志，
+        第二步把变量打出来确认是不是空值，第三步才去改代码。
+        这套顺序帮我省下的时间，比多看十篇教程都多。
+      </p>
+
+    </div>
+
+    <div class="article-foot">
+      <a class="btn is-quiet" href="../writing.html">← 返回笔记列表</a>
+      <span style="font-family: var(--mono); font-size: 11px; color: var(--muted);">
+        WRITTEN BY 纸鸢 · 转载请注明出处
+      </span>
+    </div>
+  </article>
+
+</main>
+
+<footer class="site-foot">
+  <div class="wrap">
+    <div class="foot-bottom" style="margin-top: 0; border-top: 0;">
+      <span>© <span data-year>2026</span> 纸鸢</span>
+      <span>VANILLA HTML / CSS / JS · GITHUB PAGES</span>
+    </div>
+  </div>
+  <!-- 页脚草地：三层草叶，滚动到页脚时依次长出来 -->
+  <div class="grass-field" aria-hidden="true">
+    <span class="grass-row is-far"><i></i></span>
+    <span class="grass-row is-mid"><i></i></span>
+    <span class="grass-row is-near"><i></i></span>
+  </div>
+</footer>
+
+<script src="../assets/js/main.js"></script>
+<script src="../assets/js/config.js"></script>
+<script src="../assets/js/ai-debug.js"></script>
+</body>
+</html>

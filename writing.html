@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Writing / 技术笔记 — 纸鸢</title>
+<meta name="description" content="学习笔记、踩坑记录、算法复盘。软件工程学生的技术写作。" />
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23FAF6ED'/%3E%3Cpath d='M16 7l7 6-7 12-7-12 7-6z' fill='none' stroke='%23C0894F' stroke-width='1.6' stroke-linejoin='round'/%3E%3Cpath d='M16 7v18M9 13h14' stroke='%23C0894F' stroke-width='1.1' opacity='.55'/%3E%3C/svg%3E" />
+<meta name="theme-color" content="#FAF6ED" />
+  <script>document.documentElement.classList.add("js");</script>
+<link rel="stylesheet" href="assets/css/style.css" />
+</head>
+<body data-page="writing">
+
+<div class="ambient"></div>
+<div class="grid-lines"></div>
+<div class="cursor-glow" id="cursorGlow"></div>
+
+<header class="site-head">
+  <nav class="nav-inner">
+    <a class="brand" href="index.html">
+      <i class="dot"></i>
+      <span>纸鸢</span>
+      <small>/ 2026</small>
+    </a>
+    <div class="nav-links">
+      <a href="index.html" data-nav="home">HOME</a>
+      <a href="about.html" data-nav="about">ABOUT</a>
+      <a href="skills.html" data-nav="skills">SKILLS</a>
+      <a href="works.html" data-nav="works">WORKS</a>
+      <a href="writing.html" data-nav="writing">WRITING</a>
+    </div>
+    <div class="nav-actions">
+      <a class="btn-ghost" href="https://github.com/kiteinthelight/career-backend-evidence" target="_blank" rel="noopener">
+        <svg width="13" height="13" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82a7.4 7.4 0 0 1 2-.27c.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A7.99 7.99 0 0 0 16 8c0-4.42-3.58-8-8-8Z"/></svg>
+        <span>GITHUB</span>
+      </a>
+      <button class="nav-toggle" aria-label="打开菜单" aria-expanded="false"><span></span></button>
+    </div>
+  </nav>
+</header>
+
+<main class="page">
+
+  <section class="wrap page-head">
+    <!-- 页头天空里的两只小风筝，和右上那只拉开远近 -->
+    <div class="kite-far kite-far--head-a kf--rose" aria-hidden="true"></div>
+    <div class="kite-far kite-far--head-b kf--sage" aria-hidden="true"></div>
+    <div class="crumbs">HOME <span style="opacity:.4">/</span> <b>WRITING</b></div>
+    <p class="eyebrow">04 — WRITING</p>
+    <h1 class="sec-title">技术<em>笔记</em></h1>
+    <p class="sec-sub">
+      写下来的东西才算学会。这里是我的学习笔记、踩坑记录与算法复盘——
+      不追求篇幅，只保证每篇都是我真正调试过的。
+    </p>
+  </section>
+
+  <!-- 置顶文章 -->
+  <section class="wrap section is-tight">
+    <a class="card reveal" href="posts/2026-12-static-site-to-backend-api.html" style="display:block; padding: 32px;">
+      <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+        <span class="tag is-cyan">FEATURED</span>
+        <span class="tag">Node.js</span>
+        <span class="tag">Express</span>
+        <span class="tag">SQLite</span>
+        <span style="margin-left:auto; font-family:var(--mono); font-size:10.5px; color:var(--muted);">2026 · 12 · 15 · 阅读约 8 min</span>
+      </div>
+      <h2 class="sec-title" style="font-size: clamp(20px, 2.8vw, 28px); margin-top: 16px;">
+        从静态站点到可选后端：接口、目录与降级边界怎么设计
+      </h2>
+      <p class="card-desc" style="max-width: 720px;">
+        页面留在 GitHub Pages，后端做成可选增强：不启动时照常浏览，<code>npm start</code> 后多出作品/文章接口、
+        SQLite 数据、Ollama 调试代理与请求日志。把目录拆分、错误约定和「静态可用」底线一次讲清。
+      </p>
+      <div class="work-links" style="margin-top: 20px; padding-top: 0;">
+        <span style="color: var(--green);">阅读全文 →</span>
+      </div>
+    </a>
+  </section>
+
+  <!-- 文章列表 -->
+  <section class="wrap section is-tight">
+    <div style="display:flex; align-items:baseline; justify-content:space-between; gap:16px; margin-bottom: 10px;" class="reveal">
+      <h2 style="font-family: var(--mono); font-size: 11px; letter-spacing: 0.24em; color: var(--muted); font-weight: 500;">
+        ALL POSTS
+      </h2>
+      <span style="font-family: var(--mono); font-size: 11px; color: var(--muted);">10 NOTES · 5 PUBLISHED</span>
+    </div>
+
+    <div class="post-list reveal">
+
+      <a class="post" href="posts/2026-12-static-site-to-backend-api.html">
+        <span class="p-date">2026 · 12 · 15</span>
+        <div>
+          <div class="p-title">从静态站点到可选后端：接口、目录与降级边界怎么设计</div>
+          <div class="p-desc">为什么加后端、目录怎么拆、接口与错误码约定，以及不破坏纯静态浏览的底线。</div>
+          <div class="p-tags">
+            <span class="tag">Node.js</span>
+            <span class="tag">Express</span>
+            <span class="tag is-cyan">SQLite</span>
+          </div>
+        </div>
+        <span class="p-arrow">→</span>
+      </a>
+
+      <a class="post" href="posts/2026-12-ollama-proxy-timeout.html">
+        <span class="p-date">2026 · 12 · 14</span>
+        <div>
+          <div class="p-title">Ollama 未启动时请求卡住：5 秒超时与结构化降级的排查记录</div>
+          <div class="p-desc">用 TCP 黑洞复现挂起，实测 504 降级耗时 5032.8 ms 与 debug_logs、app.log 证据。</div>
+          <div class="p-tags">
+            <span class="tag">排查</span>
+            <span class="tag">Ollama</span>
+            <span class="tag is-cyan">超时</span>
+          </div>
+        </div>
+        <span class="p-arrow">→</span>
+      </a>
+
+      <a class="post" href="posts/2026-12-sqlite-index-benchmark.html">
+        <span class="p-date">2026 · 12 · 13</span>
+        <div>
+          <div class="p-title">SQLite 索引前后实测：10000 条 works 的 LIKE + 排序对比</div>
+          <div class="p-desc">中位耗时 1.142 ms → 0.119 ms，解释提升来自 ORDER BY + LIMIT，而不是 LIKE 本身。</div>
+          <div class="p-tags">
+            <span class="tag">SQLite</span>
+            <span class="tag">索引</span>
+            <span class="tag is-cyan">压测</span>
+          </div>
+        </div>
+        <span class="p-arrow">→</span>
+      </a>
+
+      <a class="post" href="posts/2026-12-docker-local-deploy.html">
+        <span class="p-date">2026 · 12 · 12</span>
+        <div>
+          <div class="p-title">Docker 本地运行与日志查看：以及纯静态模式如何降级</div>
+          <div class="p-desc">多阶段镜像、data 与 logs 挂载、未实测项标注，以及 GitHub Pages 上的降级路径。</div>
+          <div class="p-tags">
+            <span class="tag">Docker</span>
+            <span class="tag">部署</span>
+            <span class="tag is-cyan">降级</span>
+          </div>
+        </div>
+        <span class="p-arrow">→</span>
+      </a>
+
+      <a class="post" href="posts/2026-11-miniprogram-cloud.html">
+        <span class="p-date">2026 · 11 · 18</span>
+        <div>
+          <div class="p-title">从零跑通一个微信小程序云开发项目</div>
+          <div class="p-desc">环境、云函数、数据库权限，以及我踩过的 5 个坑。</div>
+          <div class="p-tags">
+            <span class="tag">小程序</span>
+            <span class="tag is-cyan">云开发</span>
+          </div>
+        </div>
+        <span class="p-arrow">→</span>
+      </a>
+
+      <a class="post is-draft" data-placeholder="这篇还在写，写完才会放出来" href="#">
+        <span class="p-date">2026 · 11 · 05</span>
+        <div>
+          <div class="p-title">C++ 指针与引用：一张图讲清它们的区别</div>
+          <div class="p-desc">给同班同学讲题时整理的笔记，附 8 道自测题。</div>
+          <div class="p-tags">
+            <span class="tag">C++</span>
+            <span class="tag">基础</span>
+            <span class="tag is-cyan">草稿</span>
+          </div>
+        </div>
+        <span class="p-arrow">→</span>
+      </a>
+
+      <a class="post is-draft" data-placeholder="这篇还在写，写完才会放出来" href="#">
+        <span class="p-date">2026 · 10 · 27</span>
+        <div>
+          <div class="p-title">我的第一份「保研规划表」长什么样</div>
+          <div class="p-desc">GPA、竞赛、科研、项目四条线的四年时间轴拆解。</div>
+          <div class="p-tags">
+            <span class="tag">规划</span>
+            <span class="tag is-cyan">草稿</span>
+          </div>
+        </div>
+        <span class="p-arrow">→</span>
+      </a>
+
+      <a class="post is-draft" data-placeholder="这篇还在写，写完才会放出来" href="#">
+        <span class="p-date">2026 · 10 · 12</span>
+        <div>
+          <div class="p-title">每日一题 100 天：我总结出的 3 条刷题方法</div>
+          <div class="p-desc">从「看懂题解」到「独立写出来」，中间差了什么。</div>
+          <div class="p-tags">
+            <span class="tag">算法</span>
+            <span class="tag is-cyan">草稿</span>
+          </div>
+        </div>
+        <span class="p-arrow">→</span>
+      </a>
+
+      <a class="post is-draft" data-placeholder="这篇还在写，写完才会放出来" href="#">
+        <span class="p-date">2026 · 09 · 30</span>
+        <div>
+          <div class="p-title">用原生 JS 手写一个鼠标跟随光斑效果</div>
+          <div class="p-desc">requestAnimationFrame + CSS 变量，比想象中简单。</div>
+          <div class="p-tags">
+            <span class="tag">前端</span>
+            <span class="tag">CSS</span>
+            <span class="tag is-cyan">草稿</span>
+          </div>
+        </div>
+        <span class="p-arrow">→</span>
+      </a>
+
+      <a class="post is-draft" data-placeholder="这篇还在写，写完才会放出来" href="#">
+        <span class="p-date">2026 · 09 · 14</span>
+        <div>
+          <div class="p-title">我的 VS Code 配置：让写 C++ 舒服一点</div>
+          <div class="p-desc">编译器、调试、格式化、快捷键，一套能直接抄的配置。</div>
+          <div class="p-tags">
+            <span class="tag">工具</span>
+            <span class="tag is-cyan">草稿</span>
+          </div>
+        </div>
+        <span class="p-arrow">→</span>
+      </a>
+
+    </div>
+  </section>
+
+  <section class="wrap section is-tight">
+    <div class="note-box reveal">
+      <b>关于笔记：</b>标了「草稿」的是还在整理的内容，会陆续发布。
+      文章都在 <code>posts/</code> 目录下，纯 HTML 手写，复制一份改内容就能加新文章。
+      想看哪一篇先写？<a data-placeholder="邮箱还没有替换成你自己的" href="mailto:your@email.com" style="color: var(--green); border-bottom: 1px dashed currentColor;">催我一下</a>。
+    </div>
+  </section>
+
+</main>
+
+<footer class="site-foot">
+  <div class="wrap">
+    <div class="foot-top">
+      <div>
+        <div class="foot-brand">纸鸢</div>
+        <p class="foot-tag">软件工程 / 后端开发 / 算法。把学到的东西做成能跑的作品。</p>
+      </div>
+      <div class="foot-links">
+        <div class="foot-col">
+          <h5>Navigate</h5>
+          <a href="index.html">Home</a>
+          <a href="about.html">About</a>
+          <a href="skills.html">Skills</a>
+          <a href="works.html">Works</a>
+          <a href="writing.html">Writing</a>
+        </div>
+        <div class="foot-col">
+          <h5>Contact</h5>
+          <a data-placeholder="邮箱还没有替换成你自己的" href="mailto:your@email.com">Email</a>
+          <a href="https://github.com/kiteinthelight/career-backend-evidence" target="_blank" rel="noopener">GitHub</a>
+          <a data-placeholder="微信号还没有填" href="#" target="_blank" rel="noopener">微信 / WeChat</a>
+        </div>
+      </div>
+    </div>
+    <div class="foot-bottom">
+      <span>© <span data-year>2026</span> 纸鸢 · ALL RIGHTS RESERVED</span>
+      <span>VANILLA HTML / CSS / JS · DEPLOYED ON GITHUB PAGES</span>
+    </div>
+  </div>
+  <!-- 页脚草地：三层草叶，滚动到页脚时依次长出来 -->
+  <div class="grass-field" aria-hidden="true">
+    <span class="grass-row is-far"><i></i></span>
+    <span class="grass-row is-mid"><i></i></span>
+    <span class="grass-row is-near"><i></i></span>
+  </div>
+</footer>
+
+<script src="assets/js/main.js"></script>
+<script src="assets/js/config.js"></script>
+<script src="assets/js/ai-debug.js"></script>
+</body>
+</html>

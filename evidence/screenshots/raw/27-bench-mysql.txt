@@ -1,0 +1,31 @@
+$ npm run bench:mysql
+
+> zhiyuan-portfolio@1.0.0 bench:mysql
+> node scripts/bench-mysql-optimization.js
+
+{
+  "ok": true,
+  "out": "<LOCAL_WORKSPACE>\\evidence\\mysql-redis-optimization.md",
+  "sql_median_ms": {
+    "before": 3.112,
+    "after": 0.746
+  },
+  "http_median_ms": {
+    "before_no_index": 4.766,
+    "after_index_no_cache": 2.038,
+    "redis_hit": 1.276
+  },
+  "cache": {
+    "hits": 120,
+    "misses": 0,
+    "first_ms": 3.17,
+    "first_cache": "MISS"
+  },
+  "errors": {
+    "http_before": 0,
+    "http_after": 0,
+    "http_cache": 0
+  }
+}
+
+[exit 0]

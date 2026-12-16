@@ -1,0 +1,391 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>Redis 分布式锁方案验证一页纸 · 主从切换与 Redlock</title>
+<style>
+  :root {
+    --ink: #172033;
+    --muted: #5a6678;
+    --line: #d8e0ea;
+    --soft: #f4f7fb;
+    --primary: #0e4a5f;
+    --teal: #0f766e;
+    --amber: #a15c07;
+    --amber-bg: #fff8eb;
+    --green: #166534;
+    --green-bg: #f0fdf4;
+    --red: #9f1239;
+    --red-bg: #fff5f6;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    font-family: "Microsoft YaHei", "PingFang SC", "Noto Sans SC", "Segoe UI", sans-serif;
+    color: var(--ink);
+    background: #e9edf2;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+  .page {
+    width: 210mm;
+    height: 297mm;
+    margin: 14px auto;
+    padding: 10mm 11mm 8mm;
+    background: #ffffff;
+    box-shadow: 0 4px 18px rgba(15, 23, 42, 0.14);
+    display: flex;
+    flex-direction: column;
+    gap: 3.5mm;
+    overflow: hidden;
+  }
+  @media print {
+    body { background: #fff; }
+    .page { margin: 0; box-shadow: none; }
+  }
+  @page { size: A4; margin: 0; }
+
+  code, .mono {
+    font-family: "Cascadia Mono", "Consolas", "SFMono-Regular", "Microsoft YaHei", monospace;
+    font-size: 0.92em;
+  }
+  code {
+    background: #eef3f8;
+    color: #12354a;
+    padding: 0 2.4px;
+    border-radius: 2px;
+    word-break: break-word;
+  }
+
+  /* Header */
+  .head {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    border-bottom: 2.4px solid var(--primary);
+    padding-bottom: 2.6mm;
+    flex: 0 0 auto;
+  }
+  .kicker {
+    font-size: 8pt;
+    letter-spacing: 0.12em;
+    color: var(--teal);
+    font-weight: 700;
+    margin-bottom: 1.2mm;
+  }
+  h1 {
+    margin: 0;
+    font-size: 20pt;
+    line-height: 1.16;
+    letter-spacing: -0.2px;
+    color: #0c2b3a;
+    font-weight: 800;
+  }
+  .head-meta {
+    text-align: right;
+    font-size: 7.4pt;
+    color: var(--muted);
+    line-height: 1.55;
+    white-space: nowrap;
+  }
+  .head-meta strong { color: var(--ink); font-weight: 700; }
+
+  /* TLDR */
+  .tldr {
+    background: linear-gradient(135deg, #f2f9fb 0%, #f7fbfd 100%);
+    border: 1px solid #cfe3ea;
+    border-left: 4px solid var(--teal);
+    border-radius: 4px;
+    padding: 2.4mm 3mm 2.2mm;
+    flex: 0 0 auto;
+  }
+  .box-title {
+    font-size: 8.5pt;
+    font-weight: 800;
+    color: var(--primary);
+    letter-spacing: 0.06em;
+    margin-bottom: 1.2mm;
+  }
+  .tldr ul {
+    margin: 0;
+    padding-left: 4.2mm;
+    display: flex;
+    flex-direction: column;
+    gap: 0.9mm;
+  }
+  .tldr li {
+    font-size: 8.8pt;
+    line-height: 1.42;
+    color: #1e2c3b;
+  }
+  .tldr li strong { color: #0b3b4d; }
+  .tag {
+    display: inline-block;
+    font-size: 7pt;
+    font-weight: 800;
+    padding: 0.2mm 1.2mm;
+    border-radius: 2px;
+    vertical-align: 0.3pt;
+    margin-right: 0.8mm;
+  }
+  .tag.ok { background: var(--green-bg); color: var(--green); border: 1px solid #bbf7d0; }
+  .tag.warn { background: var(--amber-bg); color: var(--amber); border: 1px solid #fde68a; }
+  .tag.bad { background: var(--red-bg); color: var(--red); border: 1px solid #fecdd3; }
+
+  /* Table section */
+  .section-title {
+    font-size: 9.1pt;
+    font-weight: 800;
+    color: var(--primary);
+    margin: 0 0 1.4mm 0;
+    display: flex;
+    align-items: center;
+    gap: 1.6mm;
+  }
+  .section-title::before {
+    content: "";
+    width: 2.4mm;
+    height: 2.4mm;
+    background: var(--teal);
+    display: inline-block;
+    border-radius: 1px;
+  }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 8pt;
+    line-height: 1.34;
+  }
+  th {
+    background: #0e4a5f;
+    color: #fff;
+    font-weight: 700;
+    text-align: left;
+    padding: 1.35mm 1.6mm;
+    font-size: 7.85pt;
+    white-space: nowrap;
+  }
+  td {
+    padding: 1.32mm 1.6mm;
+    border-bottom: 1px solid var(--line);
+    vertical-align: middle;
+  }
+  tbody tr:nth-child(even) td { background: #f7fafc; }
+  td.num { text-align: center; white-space: nowrap; font-weight: 700; }
+  td.sql { text-align: center; font-weight: 800; color: #0c2b3a; }
+  td.res { white-space: nowrap; }
+  .pill {
+    display: inline-block;
+    padding: 0.15mm 1.4mm;
+    border-radius: 8px;
+    font-size: 7pt;
+    font-weight: 700;
+  }
+  .pill.good { background: var(--green-bg); color: var(--green); }
+  .pill.risk { background: var(--amber-bg); color: var(--amber); }
+  .pill.fail { background: var(--red-bg); color: var(--red); }
+  .table-note {
+    font-size: 7.45pt;
+    color: var(--muted);
+    margin-top: 1.2mm;
+    line-height: 1.4;
+  }
+
+  /* Mechanism + decision two column */
+  .cols {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 4mm;
+    flex: 0 0 auto;
+  }
+  .card {
+    border: 1px solid var(--line);
+    border-radius: 4px;
+    padding: 2.2mm 2.6mm;
+    background: #fff;
+  }
+  .card h3 {
+    margin: 0 0 1.3mm 0;
+    font-size: 8.4pt;
+    color: #0c2b3a;
+    font-weight: 800;
+  }
+  .flow {
+    font-size: 7.8pt;
+    line-height: 1.5;
+    color: #263445;
+  }
+  .flow p { margin: 0 0 0.9mm 0; }
+  .flow p:last-child { margin-bottom: 0; }
+  .arrow { color: var(--teal); font-weight: 800; }
+  .mini-label {
+    display: inline-block;
+    font-size: 6.9pt;
+    font-weight: 800;
+    color: var(--primary);
+    background: #eaf3f6;
+    padding: 0.1mm 1.2mm;
+    border-radius: 2px;
+    margin-right: 1mm;
+  }
+
+  .decide {
+    background: var(--soft);
+    border: 1px solid var(--line);
+    border-radius: 4px;
+    padding: 2.2mm 2.8mm 2mm;
+    flex: 0 0 auto;
+  }
+  .decide-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1.2mm 5mm;
+  }
+  .decide-item {
+    font-size: 8pt;
+    line-height: 1.45;
+  }
+  .decide-item b { color: #0c2b3a; }
+  .decide-item.span2 { grid-column: 1 / -1; }
+
+  .footer {
+    margin-top: auto;
+    border-top: 1px solid var(--line);
+    padding-top: 1.8mm;
+    font-size: 7pt;
+    color: var(--muted);
+    line-height: 1.45;
+    display: flex;
+    justify-content: space-between;
+    gap: 4mm;
+  }
+  .footer b { color: #263445; }
+  .footer .right { text-align: right; white-space: nowrap; }
+</style>
+</head>
+<body>
+<div class="page">
+
+  <header class="head">
+    <div>
+      <div class="kicker">后端工程 · 缓存击穿保护 · 技术方案一页纸</div>
+      <h1>Redis 分布式锁：主从切换与 Redlock 实测</h1>
+    </div>
+    <div class="head-meta">
+      <div><strong>2026-12-16</strong> · v1.0</div>
+      <div>应用：校园出行后端 <span class="mono">/api/trips</span></div>
+      <div>场景：多副本热 key 回源 single-flight</div>
+    </div>
+  </header>
+
+  <section class="tldr">
+    <div class="box-title">结论先说（TL;DR）</div>
+    <ul>
+      <li><span class="tag ok">正常有效</span>单实例 Redis 锁（<code>SET NX PX</code> + 双重检查 + 轮询缓存）把 10 并发合并为 <strong>1 个 leader / 1 次 trips 查询</strong>；k6 长时压测中双实例 + Redis 锁同样保持每波过期 <strong>1 次回源</strong>（无保护时 50 次/波）。</li>
+      <li><span class="tag bad">切换丢锁</span>锁写入<strong>尚未复制到从库</strong>时主库故障：新主没有锁键，另一实例可再次加锁 → 同波出现 <strong>2 个 leader / 2 次 SQL</strong>；数据仍正确（全部 HTTP 200、20 条）。锁已复制到从库时切换后锁仍存活，新主 <code>SET NX</code> 被拒。</li>
+      <li><span class="tag warn">Redlock 有多数派边界</span>3 个独立主节点（quorum=2/3）在 <strong>3/3、2/3 存活</strong>时都保持 1 次回源；降到 1/3 时抛 <code>CACHE_LOCK_UNAVAILABLE</code>，降级进程内 single-flight（2 实例 → 2 次回源），接口不挂死。</li>
+      <li><span class="tag ok">选型建议</span>本读路径默认继续用<strong>单实例锁 + 降级</strong>：丢锁最坏后果是多查一次 MySQL，不是数据错误。若要求容忍单个 Redis 节点故障，启用 <code>CACHE_LOCK_BACKEND=redlock</code> + ≥3 个独立节点；<strong>写/扣减路径不要用这把锁</strong>，需数据库原子约束 / 事务 / fencing token。</li>
+    </ul>
+  </section>
+
+  <section>
+    <div class="section-title">实测一览：10 并发打同一热 key（MySQL 表锁放大 800ms 窗口，general_log 语句级计数）</div>
+    <table>
+      <thead>
+        <tr>
+          <th style="width:35%">场景</th>
+          <th style="width:19%">生效路径</th>
+          <th style="width:20%">X-Cache 分布</th>
+          <th style="width:9%">trips SQL</th>
+          <th style="width:17%">结论</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>单实例锁 · 无切换（2 实例共享主库）</td>
+          <td><code>redis_lock</code></td>
+          <td>1 MISS / 9 LOCK_WAIT</td>
+          <td class="sql">1</td>
+          <td class="res"><span class="pill good">正常合并</span></td>
+        </tr>
+        <tr>
+          <td>单实例锁 · 锁已复制到从库后切换</td>
+          <td><code>redis_lock</code></td>
+          <td>新主 <code>SET NX</code> → nil</td>
+          <td class="sql">0 额外</td>
+          <td class="res"><span class="pill good">切换后仍持有</span></td>
+        </tr>
+        <tr>
+          <td>单实例锁 · 复制断链窗口内主库故障</td>
+          <td><code>redis_lock</code></td>
+          <td>2 MISS / 8 LOCK_WAIT</td>
+          <td class="sql">2</td>
+          <td class="res"><span class="pill fail">丢锁 · 多查 1 次</span></td>
+        </tr>
+        <tr>
+          <td>Redlock · 3/3 节点存活</td>
+          <td><code>redis_lock</code>（quorum 2/3）</td>
+          <td>1 MISS / 9 LOCK_WAIT</td>
+          <td class="sql">1</td>
+          <td class="res"><span class="pill good">正常</span></td>
+        </tr>
+        <tr>
+          <td>Redlock · 2/3 节点存活（停 1 节点）</td>
+          <td><code>redis_lock</code>（quorum 2/3）</td>
+          <td>1 MISS / 9 LOCK_WAIT</td>
+          <td class="sql">1</td>
+          <td class="res"><span class="pill good">容忍 1 节点故障</span></td>
+        </tr>
+        <tr>
+          <td>Redlock · 1/3 节点存活（仅余缓存节点）</td>
+          <td>进程内 single-flight</td>
+          <td>2 MISS / 8 COALESCED</td>
+          <td class="sql">2</td>
+          <td class="res"><span class="pill risk">无多数派 · 降级</span></td>
+        </tr>
+      </tbody>
+    </table>
+    <div class="table-note">
+      全部场景共 10/10 请求返回 HTTP 200、20 条班次、<code>request_id</code> 唯一；trips SQL 次数均等于 MISS 数；压测后存活节点锁键残留为 null（Redlock 1/3 场景新增 <code>cache_lock_unavailable</code> 日志 10 条）。单实例切换实验：复制耗时 2 ms 时锁随复制存活；强制复制断链后提升从库，新主 <code>EXISTS lock:sf:… = 0</code>。
+    </div>
+  </section>
+
+  <section class="cols">
+    <div class="card">
+      <h3>实现一：单实例 Redis 锁（<code>CACHE_LOCK_BACKEND=redis</code>，默认）</h3>
+      <div class="flow">
+        <p><span class="mini-label">加锁</span><code>SET lock:sf:{cacheKey} token NX PX 4000</code>，返回 OK 才是 leader；拿到锁后再读一次缓存（双重检查），仍未命中才查 MySQL。</p>
+        <p><span class="mini-label">回填 / 释放</span>查库后写缓存 <code>EX 60s</code>，<code>finally</code> 用 Lua 比较 token 后 <code>DEL</code>，避免误删新 leader 的锁。</p>
+        <p><span class="mini-label">跟随</span>不访问 MySQL，每 25–50 ms 轮询缓存，返回 <code>X-Cache: LOCK_WAIT</code> 并共享 leader 结果；超时（<code>CACHE_LOCK_WAIT_MS</code>）或 Redis 不可用 → 降级进程内 single-flight，请求不挂死。</p>
+        <p><span class="mini-label">参数</span>约束：<code>CACHE_LOCK_TTL_MS(4000) &gt; MYSQL_QUERY_TIMEOUT_MS(3000)</code> + 余量；<code>WAIT(1500) &lt; TTL</code>；默认开关 <code>CACHE_DISTRIBUTED_LOCK=0</code>，多副本设 1。</p>
+      </div>
+    </div>
+    <div class="card">
+      <h3>实现二：Redlock 多数派（<code>CACHE_LOCK_BACKEND=redlock</code>，可选）</h3>
+      <div class="flow">
+        <p><span class="mini-label">节点</span>≥3 个<strong>彼此独立</strong>的 Redis 主节点（奇数）；<code>CACHE_REDLOCK_URLS</code> 逗号分隔，默认后端仍为 <code>redis</code>，不改现有行为。</p>
+        <p><span class="mini-label">加锁</span>向所有节点并发 <code>SET key token NX PX ttl</code>；成功数 ≥ quorum（3 节点 = 2）且 <code>ttl − 耗时 − 1% 漂移余量 &gt; 0</code> 才算持有。</p>
+        <p><span class="mini-label">失败处理</span>未达多数派时回滚已写入节点；多数派可达但锁被占用 → 返回 false 继续轮询；可达节点不足多数派 → 抛 <code>REDIS_UNAVAILABLE</code> → 上层记录告警并降级。</p>
+        <p><span class="mini-label">边界</span>只容忍少数节点故障（3 节点容 1）；时钟跳变 / GC 停顿超过有效期仍可能双持锁，写路径必须另加 fencing token。</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="decide">
+    <div class="section-title" style="margin-bottom:1.3mm">落地建议与边界</div>
+    <div class="decide-grid">
+      <div class="decide-item"><b>读路径（本场景）：</b>保持 <code>CACHE_DISTRIBUTED_LOCK=1</code> + 默认 <code>redis</code> 后端；单 Redis 故障时最多退化为“每实例 1 次回源”，数据正确、接口不挂。</div>
+      <div class="decide-item"><b>要容忍单节点故障：</b>启用 <code>redlock</code> + 3 个独立节点；监控 <code>cache_lock_unavailable</code>（多数派失联即告警）与 <code>LOCK_WAIT</code> 占比、<code>lock_wait_ms</code>。</div>
+      <div class="decide-item"><b>强互斥 / 写路径：</b>不依赖这把锁；用数据库唯一约束、乐观锁、事务或 fencing token，锁只做“减少重复回源”的优化层。</div>
+      <div class="decide-item"><b>未覆盖边界：</b>单机回环、10 并发、800 ms 表锁窗口、临时容器 <code>docker rm -f</code> 故障注入；未测时钟跳变 / GC 停顿 / 锁续期、Sentinel/Cluster 自动切主、真实容器滚动发布、缓存雪崩 / 穿透。</div>
+    </div>
+  </section>
+
+  <footer class="footer">
+    <div><b>证据链：</b><code>evidence/redis-lock-failover.md</code> · <code>evidence/redlock-verification.md</code> · <code>evidence/k6-breakdown-loadtest.md</code> · <code>evidence/redis-distributed-lock-design.md</code></div>
+    <div class="right"><b>单测</b> 27/27 · <b>复现</b> <code>npm run exp:lock-failover</code> / <code>npm run exp:redlock</code></div>
+  </footer>
+
+</div>
+</body>
+</html>

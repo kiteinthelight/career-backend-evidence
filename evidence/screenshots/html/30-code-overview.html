@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8"><title>30-code-overview</title>
+<style>
+* { box-sizing: border-box; }
+html, body { margin: 0; padding: 0; background: #eef2f7; }
+body { font-family: "Segoe UI", "Microsoft YaHei", "PingFang SC", sans-serif; color: #0f172a; }
+.page { width: 1500px; padding: 38px 40px 42px; }
+.tag { display: inline-block; font: 600 13px/1 "Segoe UI", "Microsoft YaHei", sans-serif; letter-spacing: .08em;
+       color: #0b5cad; background: #dbeafe; border: 1px solid #bfdbfe; padding: 8px 12px; border-radius: 999px; }
+h1 { font-size: 30px; line-height: 1.25; margin: 14px 0 6px; letter-spacing: -.01em; }
+.sub { margin: 0 0 18px; font-size: 15.5px; line-height: 1.6; color: #475569; }
+.stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 14px; }
+.stat { background: #fff; border: 1px solid #dbe3ee; border-radius: 12px; padding: 14px 16px; box-shadow: 0 8px 22px rgba(15,23,42,.05); }
+.stat b { display: block; font-size: 25px; line-height: 1.1; color: #0b3b8c; font-variant-numeric: tabular-nums; }
+.stat span { display: block; font-size: 13px; color: #64748b; margin-top: 5px; }
+.grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+.card { background: #fff; border: 1px solid #dbe3ee; border-radius: 14px; padding: 16px 18px 18px; box-shadow: 0 8px 22px rgba(15,23,42,.06); margin-bottom: 14px; }
+.card h2 { margin: 0 0 8px; font-size: 15px; color: #1e3a8a; letter-spacing: .01em; }
+.card h2 + pre { margin-bottom: 14px; }
+pre.code { margin: 0; padding: 13px 15px; background: #0b1220; color: #dbe5f1; border-radius: 10px;
+    font-family: "Cascadia Mono", Consolas, "Microsoft YaHei", monospace; font-size: 14px; line-height: 1.55;
+    white-space: pre-wrap; overflow-wrap: anywhere; }
+pre.code .g { color: #7ee787; } pre.code .b { color: #79c0ff; } pre.code .y { color: #f0a35e; }
+.foot { margin-top: 4px; font-size: 13px; color: #64748b; }
+</style></head>
+<body><div class="page">
+  <div class="tag">项目 / 代码总览 · 内容取自真实文件与命令输出</div>
+  <h1>项目/代码总览：静态作品集 + MySQL / Redis 业务后端</h1>
+  <div class="sub">zhanglv-portfolio · Node 22 + Express 4 + mysql2 + redis · Docker Compose 三容器（MySQL 8 / Redis 7 / API）· 数据来自 2026-12-16 本机实测</div>
+  <div class="stats"><div class="stat"><b>5 张</b><span>业务表（users / shuttle_routes / trips / reservations / crowd_reports）</span></div><div class="stat"><b>5 个</b><span>REST 接口（健康检查、线路、班次、占座、AI 候车建议）</span></div><div class="stat"><b>3 个</b><span>Docker Compose 服务（mysql / redis / api，均为 healthy）</span></div><div class="stat"><b>240,000</b><span>合成班次数据（routes 50，reservations 20004）</span></div></div>
+  <div class="grid">
+    <div>
+      <div class="card">
+        <h2>容器与服务：docker compose config --services</h2>
+        <pre class="code">mysql
+redis
+api</pre>
+        <h2>项目关键文件：find mysql-api scripts tests -maxdepth 3 -type f</h2>
+        <pre class="code">mysql-api/cache.js
+mysql-api/config.js
+mysql-api/db.js
+mysql-api/lib/logger.js
+mysql-api/lib/ollama.js
+mysql-api/logs/.gitkeep
+mysql-api/scripts/seed.js
+mysql-api/server.js
+mysql-api/sql/01_schema.sql
+mysql-api/sql/03_indexes.sql
+scripts/bench-api.js
+scripts/bench-mysql-optimization.js
+scripts/bench-query.js
+scripts/incident-test.js
+scripts/init-db.js
+scripts/init-test-data.js
+scripts/verify-mysql.js
+scripts/verify.js
+tests/validation.test.js</pre>
+      </div>
+      <div class="card">
+        <h2>npm scripts：package.json</h2>
+        <pre class="code">{
+  "start": "node server/server.js",
+  "dev": "node --watch server/server.js",
+  "init-db": "node scripts/init-db.js",
+  "init-test-data": "node scripts/init-test-data.js",
+  "bench:query": "node scripts/bench-query.js",
+  "bench:api": "node scripts/bench-api.js",
+  "incident": "node scripts/incident-test.js",
+  "verify": "node scripts/verify.js",
+  "test": "node --test tests/validation.test.js",
+  "start:mysql": "node mysql-api/server.js",
+  "seed:mysql": "node mysql-api/scripts/seed.js",
+  "bench:mysql": "node scripts/bench-mysql-optimization.js",
+  "verify:mysql": "node scripts/verify-mysql.js"
+}</pre>
+      </div>
+    </div>
+    <div>
+      <div class="card">
+        <h2>业务接口：grep -n "app.get|app.post" mysql-api/server.js</h2>
+        <pre class="code"><span class="g">111:app.get('/api/health'</span>, wrap(async (req, res) =&gt; {
+<span class="g">160:app.get('/api/routes'</span>, wrap(async (req, res) =&gt; {
+<span class="g">193:app.get('/api/trips'</span>, wrap(async (req, res) =&gt; {
+<span class="g">252:app.post('/api/reservations'</span>, wrap(async (req, res) =&gt; {
+<span class="g">296:app.post('/api/assistant/tip'</span>, wrap(async (req, res) =&gt; {</pre>
+      </div>
+      <div class="card">
+        <h2>索引 DDL：mysql-api/sql/03_indexes.sql（原文）</h2>
+        <pre class="code">-- 实测优化步骤：为高频查询补复合索引
+-- 对应查询：
+--   SELECT ... FROM trips WHERE route_id=? AND depart_at&gt;=? AND depart_at&lt;? ORDER BY depart_at LIMIT ?
+-- 无复合索引时只能走 idx_trips_route_fk 扫该线路全部班次后 filesort；
+-- 有复合索引 (route_id, depart_at) 可直接按序范围扫描并提前终止。
+-- 执行方式：docker compose exec -T mysql mysql -uzhanglv -pzhanglv_pass zhanglv &lt; mysql-api/sql/03_indexes.sql
+
+USE zhanglv;
+
+CREATE INDEX idx_trips_route_depart ON trips (route_id, depart_at);
+CREATE INDEX idx_reservations_user_created ON reservations (user_id, created_at);
+CREATE INDEX idx_reports_route_reported ON crowd_reports (route_id, reported_at);</pre>
+      </div>
+    </div>
+  </div>
+  <div class="foot">原始命令输出：evidence/screenshots/raw/30-code-overview-facts.txt · 健康检查数据：raw/23-api-health.pretty.json · 页面仅排版真实文本，未新增或修改任何内容。</div>
+</div></body></html>

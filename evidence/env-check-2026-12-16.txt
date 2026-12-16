@@ -1,0 +1,70 @@
+# 环境实测原始输出（2026-12-16 02:2x +08:00，工作区 <LOCAL_WORKSPACE>）
+
+$ docker version
+Client: Docker Engine - Community
+ Version:           29.10.2
+ API version:       1.57
+ Go version:        go1.27.5
+ Git commit:        57d3ebd
+ Built:             Thu Dec 10 20:28:42 2026
+ OS/Arch:           windows/amd64
+ Context:           desktop-linux
+
+Server: Docker Desktop 4.103.0 (249122)
+ Engine:
+  Version:          29.10.2
+  API version:      1.57 (minimum version 1.40)
+  Go version:       go1.27.5
+
+$ docker compose version
+Docker Compose version v5.8.1
+
+$ docker run --rm hello-world（直连 Docker Hub 拉取失败；改用可达镜像 docker.m.daocloud.io/library/hello-world 实测）
+--- 直连结果（真实报错）---
+Unable to find image 'hello-world:latest' locally
+docker: Error response from daemon: failed to resolve reference "docker.io/library/hello-world:latest": failed to do request: Head "https://registry-1.docker.io/v2/library/hello-world/manifests/latest": dialing registry-1.docker.io:443 container via direct connection because Docker Desktop has no HTTPS proxy: connecting to registry-1.docker.io:443: dial tcp 69.63.184.142:443: connectex: A connection attempt failed because the connected party did not properly respond after a period of time, or established connection failed because connected host has failed to respond.
+
+Run 'docker run --help' for more information
+--- 镜像源结果 ---
+
+Hello from Docker!
+This message shows that your installation appears to be working correctly.
+
+To generate this message, Docker took the following steps:
+ 1. The Docker client contacted the Docker daemon.
+ 2. The Docker daemon pulled the "hello-world" image from the Docker Hub.
+    (amd64)
+ 3. The Docker daemon created a new container from that image which runs the
+    executable that produces the output you are currently reading.
+ 4. The Docker daemon streamed that output to the Docker client, which sent it
+    to your terminal.
+
+To try something more ambitious, you can run an Ubuntu container with:
+ $ docker run -it ubuntu bash
+
+Share images, automate workflows, and more with a free Docker ID:
+ https://hub.docker.com/
+
+For more examples and ideas, visit:
+ https://docs.docker.com/get-started/
+
+
+$ ollama --version（Git Bash 未继承 PATH，使用默认安装路径）
+ollama version is 0.40.22
+
+$ ollama list
+NAME            ID              SIZE      MODIFIED      
+qwen2.5:0.5b    a8b0c5157701    397 MB    7 minutes ago    
+
+$ curl -s http://127.0.0.1:11434/api/version
+{"version":"0.40.22"}
+
+$ docker compose ps
+NAME            IMAGE                       COMMAND                   SERVICE   CREATED              STATUS                        PORTS
+zhanglv-api     zhiyuan-zhanglv-api:local   "docker-entrypoint.s…"   api       About a minute ago   Up About a minute (healthy)   0.0.0.0:3001->3001/tcp, [::]:3001->3001/tcp
+zhanglv-mysql   mysql:8.0                   "docker-entrypoint.s…"   mysql     5 minutes ago        Up 5 minutes (healthy)        0.0.0.0:3307->3306/tcp, [::]:3307->3306/tcp
+zhanglv-redis   redis:7-alpine              "docker-entrypoint.s…"   redis     5 minutes ago        Up 5 minutes (healthy)        0.0.0.0:6380->6379/tcp, [::]:6380->6379/tcp
+
+$ node -v / npm -v
+v22.23.4
+10.9.9

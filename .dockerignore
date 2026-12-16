@@ -1,0 +1,14 @@
+node_modules
+.git
+.gitignore
+.env
+.env.*
+!.env.example
+server/data
+server/logs
+mysql-api/logs
+.workbuddy
+coverage
+*.log
+.DS_Store
+Thumbs.db

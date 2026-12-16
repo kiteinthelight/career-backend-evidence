@@ -1,0 +1,273 @@
+{
+  "generated_at": "2026-12-16T04:46:35.459Z",
+  "concurrency": 10,
+  "hold_ms": 800,
+  "baseline": {
+    "name": "baseline-no-failover",
+    "clear": {
+      "cleared": true,
+      "wait_ms": 1
+    },
+    "hold_ms": 800,
+    "wall_ms": 922,
+    "summary": {
+      "total": 10,
+      "http_200": 10,
+      "rows_expected": 10,
+      "unique_request_ids": 10,
+      "x_cache": {
+        "HIT": 0,
+        "MISS": 1,
+        "LOCK_WAIT": 9,
+        "COALESCED": 0,
+        "BYPASS": 0,
+        "OTHER": 0
+      },
+      "latency_ms": {
+        "n": 10,
+        "min": 809,
+        "median": 835,
+        "p95": 853,
+        "max": 853,
+        "mean": 835.9
+      },
+      "errors": 0,
+      "error_codes": []
+    },
+    "db_trips_queries": 1,
+    "responses": [
+      {
+        "status": 200,
+        "x_cache": "LOCK_WAIT",
+        "rows": 20,
+        "request_id": "req_3820941e605f",
+        "ms": 853
+      },
+      {
+        "status": 200,
+        "x_cache": "MISS",
+        "rows": 20,
+        "request_id": "req_9f1bba7f2325",
+        "ms": 809
+      },
+      {
+        "status": 200,
+        "x_cache": "LOCK_WAIT",
+        "rows": 20,
+        "request_id": "req_ece3a53d3ec9",
+        "ms": 835
+      },
+      {
+        "status": 200,
+        "x_cache": "LOCK_WAIT",
+        "rows": 20,
+        "request_id": "req_3ccb6625e168",
+        "ms": 820
+      },
+      {
+        "status": 200,
+        "x_cache": "LOCK_WAIT",
+        "rows": 20,
+        "request_id": "req_d03bd56a2999",
+        "ms": 852
+      },
+      {
+        "status": 200,
+        "x_cache": "LOCK_WAIT",
+        "rows": 20,
+        "request_id": "req_ea3524594486",
+        "ms": 850
+      },
+      {
+        "status": 200,
+        "x_cache": "LOCK_WAIT",
+        "rows": 20,
+        "request_id": "req_6daa0fd63a3c",
+        "ms": 820
+      },
+      {
+        "status": 200,
+        "x_cache": "LOCK_WAIT",
+        "rows": 20,
+        "request_id": "req_8f47b4b6f609",
+        "ms": 834
+      },
+      {
+        "status": 200,
+        "x_cache": "LOCK_WAIT",
+        "rows": 20,
+        "request_id": "req_43a76e3693cc",
+        "ms": 835
+      },
+      {
+        "status": 200,
+        "x_cache": "LOCK_WAIT",
+        "rows": 20,
+        "request_id": "req_e5a46db5a5c8",
+        "ms": 851
+      }
+    ]
+  },
+  "replicated_lock": {
+    "name": "replicated-lock-then-promote",
+    "set_on_primary": true,
+    "replicated_to_replica": true,
+    "replicate_ms": 2,
+    "survives_after_promote": true,
+    "second_acquire_reply": null,
+    "second_acquire_blocked": true,
+    "restored_replication_ms": 106
+  },
+  "failover": {
+    "name": "failover-during-async-replication-window",
+    "clear": {
+      "cleared": true,
+      "wait_ms": 1
+    },
+    "replication_link_down_ms": 1,
+    "lock_seen_on_old_primary": true,
+    "lock_seen_ms": 23,
+    "promoted_replica_role": "master",
+    "lock_exists_on_promoted_replica": false,
+    "old_primary_removed_ms": 673,
+    "wall_ms": 1691,
+    "summary": {
+      "total": 10,
+      "http_200": 10,
+      "rows_expected": 10,
+      "unique_request_ids": 10,
+      "x_cache": {
+        "HIT": 0,
+        "MISS": 2,
+        "LOCK_WAIT": 8,
+        "COALESCED": 0,
+        "BYPASS": 0,
+        "OTHER": 0
+      },
+      "latency_ms": {
+        "n": 10,
+        "min": 195,
+        "median": 198,
+        "p95": 1628,
+        "max": 1628,
+        "mean": 345.4
+      },
+      "errors": 0,
+      "error_codes": []
+    },
+    "db_trips_queries": 2,
+    "leader_a": {
+      "status": 200,
+      "x_cache": "MISS",
+      "rows": 20,
+      "request_id": "req_b70c00029916",
+      "ms": 1628
+    },
+    "followers_x_cache": [
+      "MISS",
+      "LOCK_WAIT",
+      "LOCK_WAIT",
+      "LOCK_WAIT",
+      "LOCK_WAIT",
+      "LOCK_WAIT",
+      "LOCK_WAIT",
+      "LOCK_WAIT",
+      "LOCK_WAIT"
+    ],
+    "responses": [
+      {
+        "status": 200,
+        "x_cache": "MISS",
+        "rows": 20,
+        "request_id": "req_b70c00029916",
+        "ms": 1628
+      },
+      {
+        "status": 200,
+        "x_cache": "MISS",
+        "rows": 20,
+        "request_id": "req_0987caa0b78b",
+        "ms": 198
+      },
+      {
+        "status": 200,
+        "x_cache": "LOCK_WAIT",
+        "rows": 20,
+        "request_id": "req_4fd9308c6e63",
+        "ms": 199
+      },
+      {
+        "status": 200,
+        "x_cache": "LOCK_WAIT",
+        "rows": 20,
+        "request_id": "req_d6db3efe65aa",
+        "ms": 197
+      },
+      {
+        "status": 200,
+        "x_cache": "LOCK_WAIT",
+        "rows": 20,
+        "request_id": "req_a65580a215f9",
+        "ms": 224
+      },
+      {
+        "status": 200,
+        "x_cache": "LOCK_WAIT",
+        "rows": 20,
+        "request_id": "req_ba6d7f0e8ce2",
+        "ms": 195
+      },
+      {
+        "status": 200,
+        "x_cache": "LOCK_WAIT",
+        "rows": 20,
+        "request_id": "req_ec026480cb45",
+        "ms": 196
+      },
+      {
+        "status": 200,
+        "x_cache": "LOCK_WAIT",
+        "rows": 20,
+        "request_id": "req_395bc119081d",
+        "ms": 198
+      },
+      {
+        "status": 200,
+        "x_cache": "LOCK_WAIT",
+        "rows": 20,
+        "request_id": "req_d46a05e39143",
+        "ms": 224
+      },
+      {
+        "status": 200,
+        "x_cache": "LOCK_WAIT",
+        "rows": 20,
+        "request_id": "req_2b3ece2fa7a7",
+        "ms": 195
+      }
+    ]
+  },
+  "checks": {
+    "baseline_all_http_200": true,
+    "baseline_all_rows_20": true,
+    "baseline_unique_request_ids": true,
+    "baseline_single_leader_and_one_db_query": true,
+    "baseline_followers_lock_wait": true,
+    "replicated_lock_synced_to_replica": true,
+    "replicated_lock_survives_promotion": true,
+    "failover_all_http_200": true,
+    "failover_all_rows_20": true,
+    "failover_unique_request_ids": true,
+    "failover_lock_missing_on_new_primary": true,
+    "failover_two_leaders_two_db_queries": true,
+    "failover_followers_shared_on_new_leader": true,
+    "general_log_equals_miss_baseline": true,
+    "general_log_equals_miss_failover": true
+  },
+  "expectations": {
+    "baseline_one_db_query_per_wave": true,
+    "failover_amplifies_db_queries": true,
+    "replicated_lock_is_not_lost": true
+  },
+  "pass": true
+}

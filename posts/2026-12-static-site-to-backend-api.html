@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>从静态站点到可选后端：接口、目录与降级边界怎么设计 · 纸鸢的笔记</title>
+<meta name="description" content="记录为什么给 GitHub Pages 纯静态作品集增加 Node.js + Express + SQLite 可选后端，如何拆分目录、设计 REST API，以及如何保证不破坏纯静态可用性。" />
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23FAF6ED'/%3E%3Cpath d='M16 7l7 6-7 12-7-12 7-6z' fill='none' stroke='%23C0894F' stroke-width='1.6' stroke-linejoin='round'/%3E%3Cpath d='M16 7v18M9 13h14' stroke='%23C0894F' stroke-width='1.1' opacity='.55'/%3E%3C/svg%3E" />
+<meta name="theme-color" content="#FAF6ED" />
+  <script>document.documentElement.classList.add("js");</script>
+<link rel="stylesheet" href="../assets/css/style.css" />
+</head>
+<body data-page="writing">
+
+<div class="ambient"></div>
+<div class="grid-lines"></div>
+<div class="cursor-glow" id="cursorGlow"></div>
+
+<header class="site-head">
+  <nav class="nav-inner">
+    <a class="brand" href="../index.html">
+      <i class="dot"></i>
+      <span>纸鸢</span>
+      <small>/ 2026</small>
+    </a>
+    <div class="nav-links">
+      <a href="../index.html" data-nav="home">HOME</a>
+      <a href="../about.html" data-nav="about">ABOUT</a>
+      <a href="../skills.html" data-nav="skills">SKILLS</a>
+      <a href="../works.html" data-nav="works">WORKS</a>
+      <a href="../writing.html" data-nav="writing">WRITING</a>
+    </div>
+    <div class="nav-actions">
+      <button class="nav-toggle" aria-label="打开菜单" aria-expanded="false"><span></span></button>
+    </div>
+  </nav>
+</header>
+
+<main class="page">
+
+  <article class="wrap" style="padding-top: 64px;">
+    <div class="crumbs">
+      <a href="../writing.html" style="color: var(--muted);">WRITING</a>
+      <span style="opacity:.4">/</span> <b>BACKEND</b>
+    </div>
+
+    <p class="eyebrow">后端增强</p>
+    <h1 class="sec-title" style="font-size: clamp(26px, 4vw, 40px); letter-spacing: -0.8px;">
+      从静态站点到可选后端：接口、目录与降级边界怎么设计
+    </h1>
+
+    <div class="article-meta">
+      <span>2026 · 12 · 15</span>
+      <span>约 8 min 阅读</span>
+      <span>Node.js / Express / SQLite</span>
+      <span style="color: var(--green);">已发布</span>
+    </div>
+
+    <div class="article">
+
+      <p>
+        这个作品集最初是纯静态的：HTML、CSS、原生 JavaScript，放到 GitHub Pages 就能访问。
+        它适合展示页面，但用来证明「后端开发」能力还不够——没有接口、没有数据库、没有日志、
+        没有可复现的压测和排查记录。
+      </p>
+      <p>
+        所以我给它加了一个<strong>可选后端</strong>：不启动后端时，所有页面照常打开；执行 <code>npm start</code> 后，
+        同一个站点多出 REST API、SQLite 数据库、Ollama 调试代理与结构化日志。下面记录我实际做的设计取舍。
+      </p>
+
+      <h2>一、为什么不是把静态页改成前后端分离</h2>
+      <p>
+        如果改成 React/Vue 加后端，页面构建、路由、部署都会变重，GitHub Pages 的纯静态可用性也会丢掉。
+        这次的目标是「补齐后端证据」，不是重写前端，所以保留原页面和视觉结构，只增加一个可选的同源服务：
+      </p>
+      <ul>
+        <li>直接双击 HTML 或用 <code>python -m http.server</code>：页面照常看，AI 面板回退到原本的本地 Ollama 直连。</li>
+        <li>运行 <code>npm start</code>：访问 <code>http://localhost:3000</code>，页面仍由 Express 托管，AI 面板优先调用 <code>/api/ai/debug</code>。</li>
+        <li>部署到 GitHub Pages：静态页面和文章继续可用，<code>/api/*</code> 不存在时前端自动降级，不会出现白屏。</li>
+      </ul>
+
+      <h2>二、目录怎么拆</h2>
+      <p>
+        新增代码集中在 <code>server/</code>、<code>scripts/</code>、<code>evidence/</code> 三处，原有静态页面保持原路径：
+      </p>
+      <pre><code>server/
+  app.js            Express 应用：中间件、路由、统一错误处理、静态托管白名单
+  server.js         启动入口：加载配置、初始化数据库、优雅关闭
+  config.js         读取 .env，解析 PORT / DB_PATH / OLLAMA_HOST / ALLOWED_ORIGIN
+  db.js             SQLite 驱动适配层、建表、种子数据、查询封装
+  schema.sql        works / posts / debug_logs 表与索引
+  seed-data.js      32 条 works + 32 条 posts（真实条目 + 明确标注的演示数据）
+  logger.js         JSONL 访问/错误日志（server/logs/app.log）
+  lib/
+    validation.js   参数校验、LIKE 转义、脱敏、prompt 摘要
+    cors.js         CORS 白名单与同源放行
+    ollama.js       Ollama 健康探测与 5 秒超时的聊天代理
+scripts/
+  init-db.js  init-test-data.js  bench-query.js  bench-api.js  incident-test.js  verify.js
+evidence/
+  api.md  architecture.md  bench-query.md  bench-api.md  incident-ollama-timeout.md  deployment.md ...</code></pre>
+
+      <h2>三、接口与错误约定</h2>
+      <p>
+        所有接口都返回 JSON，并带上 <code>request_id</code>；出错时统一使用
+        <code>{ ok:false, request_id, error:{ code, message, retryable, details } }</code> 结构。
+        这样前端和日志能对上同一条请求，排查时不用猜。
+      </p>
+      <pre><code>GET  /api/health
+     返回服务状态、数据库状态与行数、Ollama 可达性；Ollama 不可达时为 200 + status="degraded"
+GET  /api/works?tech=Node&amp;limit=20
+     按 tech_stack 模糊筛选，按 created_at 倒序，limit 默认 20、最大 100
+GET  /api/posts?tag=后端&amp;limit=20
+     按 tags 模糊筛选，按 published_at 倒序
+POST /api/ai/debug   { "prompt": "...", "model": "llava" }
+     代理到 OLLAMA_HOST/api/chat；5 秒超时，返回 504 OLLAMA_TIMEOUT 或 503 OLLAMA_UNAVAILABLE
+GET  /api/debug/logs?limit=20
+     查看最近调试日志，prompt 摘要经过邮箱、手机号、密钥模式脱敏</code></pre>
+      <p>
+        参数校验不是「顺手写一下」：<code>limit=0</code>、<code>limit=101</code>、<code>limit=abc</code>
+        都会返回 400 <code>VALIDATION_ERROR</code>；LIKE 查询里的 <code>%</code>、<code>_</code>、反斜杠会先转义，
+        避免用户输入变成通配符。非法 JSON 返回 400 <code>INVALID_JSON</code>，不泄露堆栈。
+      </p>
+
+      <h2>四、静态托管的安全边界</h2>
+      <p>
+        后端由 Express 同时托管静态站点时，最容易犯的错是直接
+        <code>app.use(express.static(项目根目录))</code>——那样 <code>server/data/*.sqlite</code>、
+        <code>.env</code>、源码目录都会暴露。我改成只挂载站点真正需要的目录和页面：
+      </p>
+      <pre><code>app.use("/assets",   express.static(path.join(root, "assets")));
+app.use("/posts",    express.static(path.join(root, "posts")));
+app.use("/evidence", express.static(path.join(root, "evidence")));
+app.get("/:page", (req, res, next) =&gt;
+  STATIC_PAGES.has(req.params.page) ? res.sendFile(...) : next()
+);</code></pre>
+      <p>
+        实测请求 <code>GET /server/data/portfolio.sqlite</code> 返回 404，不会把数据库文件当静态资源下载；
+        未知的 <code>/api/*</code> 返回 JSON 404，未知页面返回与 GitHub Pages 一致的 404 HTML。
+      </p>
+
+      <h2>五、工程化与可验证结果</h2>
+      <ul>
+        <li><strong>请求日志：</strong>每个请求生成 <code>req_</code> 开头的 request_id，记录方法、路径、状态码、耗时到 <code>server/logs/app.log</code>。</li>
+        <li><strong>统一错误处理：</strong>校验错误 400、非法 JSON 400、CORS 拒绝 403、上游超时 504、上游不可达 503、未知接口 404、未知异常 500。</li>
+        <li><strong>数据库：</strong>默认业务库 <code>server/data/portfolio.sqlite</code>，初始化脚本写入 32 条 works 与 32 条 posts；其中演示条目都在标题和摘要里明确标注「种子数据（非真实项目/发布）」，不冒充经历。</li>
+        <li><strong>自动化验收：</strong><code>npm run verify</code> 的 16 项检查全部通过；<code>npm test</code> 的 9 个单元测试全部通过；原始摘录见 <code>evidence/verification.md</code>。</li>
+      </ul>
+      <blockquote>
+        <p>
+          实际技术栈说明：目标依赖是 Express + better-sqlite3，但本机安装 better-sqlite3 时原生构建/预编译下载卡住，
+          因此 <code>db.js</code> 做了驱动适配层，本机实际使用 Node 22 内置的 <code>node:sqlite</code>（SQLite 3.53.4）。
+          接口、SQL 和表结构不变；如果之后环境能正常安装 better-sqlite3，适配层会优先使用它。这一点在 README 与健康检查的
+          <code>db.driver</code> 字段里都如实标出。
+        </p>
+      </blockquote>
+
+      <h2>六、结论与下一步</h2>
+      <p>
+        这次改造真正的价值不是「多了一个服务器」，而是把静态站点跨到后端进程后的每一段链路都做成可验证的：
+        接口可用 curl 打、数据库可重建、模糊查询有索引前后对比、Ollama 不可用有超时复现、日志能用 request_id 串起来。
+      </p>
+      <p>
+        下一步我会继续补三件事：在有 Ollama 的环境实测模型成功回复路径；在有 Docker 的环境执行容器构建并补截图；
+        把作品/文章列表在纯静态内容之外做渐进增强（后端不可用时仍显示静态 HTML）。
+        所有证据索引都在仓库的 <code>evidence/evidence-map.md</code>，接口细节见 <code>evidence/api.md</code>。
+      </p>
+
+    </div>
+
+    <div class="article-foot">
+      <a class="btn is-quiet" href="../writing.html">← 返回笔记列表</a>
+      <span style="font-family: var(--mono); font-size: 11px; color: var(--muted);">
+        WRITTEN BY 纸鸢 · 转载请注明出处
+      </span>
+    </div>
+  </article>
+
+</main>
+
+<footer class="site-foot">
+  <div class="wrap">
+    <div class="foot-bottom" style="margin-top: 0; border-top: 0;">
+      <span>© <span data-year>2026</span> 纸鸢</span>
+      <span>VANILLA HTML / CSS / JS · GITHUB PAGES</span>
+    </div>
+  </div>
+  <!-- 页脚草地：三层草叶，滚动到页脚时依次长出来 -->
+  <div class="grass-field" aria-hidden="true">
+    <span class="grass-row is-far"><i></i></span>
+    <span class="grass-row is-mid"><i></i></span>
+    <span class="grass-row is-near"><i></i></span>
+  </div>
+</footer>
+
+<script src="../assets/js/main.js"></script>
+<script src="../assets/js/config.js"></script>
+<script src="../assets/js/ai-debug.js"></script>
+</body>
+</html>

@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Works / 作品集 — 纸鸢</title>
+<meta name="description" content="项目作品集：纸鸢作品集可选后端增强（Node.js / Express / SQLite）、漳师小绿行校园小程序、算法题解库、校园二手交易平台、课程设计项目与竞赛经历。" />
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23FAF6ED'/%3E%3Cpath d='M16 7l7 6-7 12-7-12 7-6z' fill='none' stroke='%23C0894F' stroke-width='1.6' stroke-linejoin='round'/%3E%3Cpath d='M16 7v18M9 13h14' stroke='%23C0894F' stroke-width='1.1' opacity='.55'/%3E%3C/svg%3E" />
+<meta name="theme-color" content="#FAF6ED" />
+  <script>document.documentElement.classList.add("js");</script>
+<link rel="stylesheet" href="assets/css/style.css" />
+</head>
+<body data-page="works">
+
+<div class="ambient"></div>
+<div class="grid-lines"></div>
+<div class="cursor-glow" id="cursorGlow"></div>
+
+<header class="site-head">
+  <nav class="nav-inner">
+    <a class="brand" href="index.html">
+      <i class="dot"></i>
+      <span>纸鸢</span>
+      <small>/ 2026</small>
+    </a>
+    <div class="nav-links">
+      <a href="index.html" data-nav="home">HOME</a>
+      <a href="about.html" data-nav="about">ABOUT</a>
+      <a href="skills.html" data-nav="skills">SKILLS</a>
+      <a href="works.html" data-nav="works">WORKS</a>
+      <a href="writing.html" data-nav="writing">WRITING</a>
+    </div>
+    <div class="nav-actions">
+      <a class="btn-ghost" href="https://github.com/kiteinthelight/career-backend-evidence" target="_blank" rel="noopener">
+        <svg width="13" height="13" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82a7.4 7.4 0 0 1 2-.27c.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A7.99 7.99 0 0 0 16 8c0-4.42-3.58-8-8-8Z"/></svg>
+        <span>GITHUB</span>
+      </a>
+      <button class="nav-toggle" aria-label="打开菜单" aria-expanded="false"><span></span></button>
+    </div>
+  </nav>
+</header>
+
+<main class="page">
+
+  <section class="wrap page-head">
+    <!-- 页头天空里的两只小风筝，和右上那只拉开远近 -->
+    <div class="kite-far kite-far--head-a kf--rose" aria-hidden="true"></div>
+    <div class="kite-far kite-far--head-b kf--sage" aria-hidden="true"></div>
+    <div class="crumbs">HOME <span style="opacity:.4">/</span> <b>WORKS</b></div>
+    <p class="eyebrow">03 — SELECTED WORKS</p>
+    <h1 class="sec-title">项目与<em>作品集</em></h1>
+    <p class="sec-sub">
+      全部是真实动手做的东西：小程序、算法仓库、后端练习、课程设计。
+      有些还在迭代，但我把状态如实标了出来。
+    </p>
+  </section>
+
+  <section class="wrap section is-tight">
+
+    <!-- 分类筛选 -->
+    <div class="filter-bar reveal">
+      <button data-filter="all" class="is-on">ALL / 全部</button>
+      <button data-filter="mini">MINI / 小程序</button>
+      <button data-filter="algo">ALGO / 算法</button>
+      <button data-filter="web">WEB / 后端</button>
+      <button data-filter="course">COURSE / 课程</button>
+    </div>
+
+    <div class="work-grid">
+
+      <!-- 0 · 后端增强（新增） -->
+      <article class="card work-card reveal" data-cat="web">
+        <div class="work-cover">
+          <span class="badge">BACKEND ENHANCED</span>
+          <span class="glyph">API.LAB</span>
+        </div>
+        <div class="work-body">
+          <h3 class="card-title">纸鸢作品集 · 可选后端增强</h3>
+          <p class="card-desc">
+            在不破坏 GitHub Pages 纯静态可用性的前提下，为站点补上 Node.js + Express + SQLite 可选后端：
+            作品/文章查询、Ollama 调试代理（5 秒超时 + 结构化降级）、请求日志与可复现压测脚本。
+            我负责接口与表结构设计、超时排查、脚本与证据整理。
+          </p>
+          <div class="tags">
+            <span class="tag">Node.js</span>
+            <span class="tag">Express</span>
+            <span class="tag">SQLite</span>
+            <span class="tag is-cyan">Ollama</span>
+          </div>
+          <div class="work-links" style="flex-wrap:wrap; gap:10px 16px;">
+            <a href="evidence/api.md" target="_blank" rel="noopener">接口文档 ↗</a>
+            <a href="posts/2026-12-static-site-to-backend-api.html">设计记录 →</a>
+            <a href="posts/2026-12-ollama-proxy-timeout.html">超时复盘 →</a>
+          </div>
+          <p style="margin-top:12px; font-family:var(--mono); font-size:10.5px; line-height:1.85; color:var(--muted);">
+            可核验命令：<code>npm start</code> · <code>npm run verify</code> · <code>npm run bench:query</code> · <code>npm run incident</code>
+          </p>
+        </div>
+      </article>
+
+      <!-- 1 -->
+      <article class="card work-card reveal" data-cat="mini">
+        <div class="work-cover">
+          <span class="badge">IN PROGRESS</span>
+          <span class="glyph">小绿行</span>
+        </div>
+        <div class="work-body">
+          <h3 class="card-title">漳师小绿行 · 校园绿色出行</h3>
+          <p class="card-desc">
+            面向闽师大校园的低碳出行小程序。包含共享单车点位地图、步行路线推荐、
+            绿色积分与排行榜。我负责页面结构、云数据库设计与路径绘制。
+          </p>
+          <div class="tags">
+            <span class="tag">微信小程序</span>
+            <span class="tag">云开发</span>
+            <span class="tag">Canvas</span>
+            <span class="tag is-cyan">地图 API</span>
+          </div>
+          <div class="work-links">
+            <a data-placeholder="案例详情页还没做，先看源码" href="#" aria-label="查看详情">案例详情 →</a>
+            <a href="https://github.com/kiteinthelight/career-backend-evidence" target="_blank" rel="noopener">源码 ↗</a>
+          </div>
+        </div>
+      </article>
+
+      <!-- 2 -->
+      <article class="card work-card reveal" data-cat="algo" data-delay="70">
+        <div class="work-cover">
+          <span class="badge">320+ SOLVED</span>
+          <span class="glyph">ALGO.320</span>
+        </div>
+        <div class="work-body">
+          <h3 class="card-title">算法题解库 · C++ 模板与复盘</h3>
+          <p class="card-desc">
+            按「题型 → 模板 → 变式」组织的个人题库。每道题记录思路、复杂度与易错点，
+            附可复用的代码模板，作为竞赛与面试的长期弹药库。
+          </p>
+          <div class="tags">
+            <span class="tag">C++</span>
+            <span class="tag">数据结构</span>
+            <span class="tag is-cyan">Markdown</span>
+          </div>
+          <div class="work-links">
+            <a href="https://github.com/kiteinthelight/career-backend-evidence" target="_blank" rel="noopener">仓库 ↗</a>
+            <a href="writing.html">解题笔记 →</a>
+          </div>
+        </div>
+      </article>
+
+      <!-- 3 -->
+      <article class="card work-card reveal" data-cat="web">
+        <div class="work-cover">
+          <span class="badge">SELF-HOSTED</span>
+          <span class="glyph">&lt;/&gt; NEO</span>
+        </div>
+        <div class="work-body">
+          <h3 class="card-title">Neo-Portfolio · 本站</h3>
+          <p class="card-desc">
+            你正在看的这套页面。原生 HTML + CSS + JS 手写，无框架、无构建，
+            内置本地 AI 调试面板，可直接部署到 GitHub Pages。
+          </p>
+          <div class="tags">
+            <span class="tag">HTML / CSS</span>
+            <span class="tag">原生 JS</span>
+            <span class="tag">Ollama</span>
+            <span class="tag is-cyan">GitHub Pages</span>
+          </div>
+          <div class="work-links">
+            <a href="https://github.com/kiteinthelight/career-backend-evidence" target="_blank" rel="noopener">源码 ↗</a>
+            <a href="#" id="openAiFromWorks">试试 AI 面板 →</a>
+          </div>
+        </div>
+      </article>
+
+      <!-- 4 -->
+      <article class="card work-card reveal" data-cat="web" data-delay="70">
+        <div class="work-cover">
+          <span class="badge">BACKEND PRACTICE</span>
+          <span class="glyph">API.CORE</span>
+        </div>
+        <div class="work-body">
+          <h3 class="card-title">校园二手交易 · 轻量后端 API</h3>
+          <p class="card-desc">
+            后端方向练习项目：用户与商品表设计、RESTful 接口、图片上传与分页查询。
+            目标是把「接口能跑通」再往前推一步——加上校验、错误码与简单的权限控制。
+          </p>
+          <div class="tags">
+            <span class="tag">Python / Flask</span>
+            <span class="tag">MySQL</span>
+            <span class="tag">REST</span>
+          </div>
+          <div class="work-links">
+            <a href="https://github.com/kiteinthelight/career-backend-evidence" target="_blank" rel="noopener">源码 ↗</a>
+            <span style="color: var(--muted);">接口文档整理中</span>
+          </div>
+        </div>
+      </article>
+
+      <!-- 5 -->
+      <article class="card work-card reveal" data-cat="course">
+        <div class="work-cover">
+          <span class="badge">COURSE DESIGN</span>
+          <span class="glyph">SYS.CPP</span>
+        </div>
+        <div class="work-body">
+          <h3 class="card-title">学生成绩管理系统 · C++ 课设</h3>
+          <p class="card-desc">
+            大一程序设计课程设计。用结构体数组 + 文件存储实现增删改查、排序、统计与成绩单导出，
+            重点练习了输入校验与菜单状态流转。
+          </p>
+          <div class="tags">
+            <span class="tag">C++</span>
+            <span class="tag">文件 IO</span>
+            <span class="tag">控制台交互</span>
+          </div>
+          <div class="work-links">
+            <a href="https://github.com/kiteinthelight/career-backend-evidence" target="_blank" rel="noopener">源码 ↗</a>
+            <span style="color: var(--muted);">控制台程序</span>
+          </div>
+        </div>
+      </article>
+
+      <!-- 6 -->
+      <article class="card work-card reveal" data-cat="course algo" data-delay="70">
+        <div class="work-cover">
+          <span class="badge">CLI TOOL</span>
+          <span class="glyph">note -cli</span>
+        </div>
+        <div class="work-body">
+          <h3 class="card-title">note-cli · 命令行笔记工具</h3>
+          <p class="card-desc">
+            自己用顺手的小工具：命令行快速记笔记、按标签检索、导出 Markdown。
+            用来替代「打开文档 → 新建 → 忘记保存」的坏习惯。
+          </p>
+          <div class="tags">
+            <span class="tag">Python</span>
+            <span class="tag">argparse</span>
+            <span class="tag">JSON 存储</span>
+          </div>
+          <div class="work-links">
+            <a href="https://github.com/kiteinthelight/career-backend-evidence" target="_blank" rel="noopener">源码 ↗</a>
+          </div>
+        </div>
+      </article>
+
+    </div>
+  </section>
+
+  <!-- 竞赛经历 -->
+  <section class="wrap section is-tight">
+    <div class="sec-head reveal">
+      <div class="eyebrow">COMPETITIONS</div>
+      <h2 class="sec-title">竞赛与<em>荣誉</em></h2>
+      <p class="sec-sub">用比赛逼自己进入「限时高质量输出」的状态，名次是副产品。</p>
+    </div>
+
+    <div class="award-list reveal">
+      <div class="award">
+        <span class="yr">2026</span>
+        <span class="nm">校程序设计新生赛 · 个人赛</span>
+        <span class="rs">三等奖</span>
+      </div>
+      <div class="award">
+        <span class="yr">2026</span>
+        <span class="nm">院级网页设计大赛 · 个人作品</span>
+        <span class="rs">优秀奖</span>
+      </div>
+      <div class="award">
+        <span class="yr">2026</span>
+        <span class="nm">蓝桥杯全国软件与信息技术人才大赛</span>
+        <span class="rs">备赛中</span>
+      </div>
+      <div class="award">
+        <span class="yr">2026</span>
+        <span class="nm">大学生创新创业训练计划 · 校园绿色出行</span>
+        <span class="rs">立项申报</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- 说明 -->
+  <section class="wrap section is-tight">
+    <div class="note-box reveal">
+      <b>关于这些项目：</b>全部代码都在我的
+      <a href="https://github.com/kiteinthelight/career-backend-evidence" target="_blank" rel="noopener" style="color: var(--green); border-bottom: 1px dashed currentColor;">GitHub</a>
+      上，可以点开看提交记录。如果你对某个项目感兴趣，或者想提改进建议，
+      欢迎 <a data-placeholder="邮箱还没有替换成你自己的" href="mailto:your@email.com" style="color: var(--green); border-bottom: 1px dashed currentColor;">邮件</a> 交流。
+    </div>
+  </section>
+
+</main>
+
+<footer class="site-foot">
+  <div class="wrap">
+    <div class="foot-top">
+      <div>
+        <div class="foot-brand">纸鸢</div>
+        <p class="foot-tag">软件工程 / 后端开发 / 算法。把学到的东西做成能跑的作品。</p>
+      </div>
+      <div class="foot-links">
+        <div class="foot-col">
+          <h5>Navigate</h5>
+          <a href="index.html">Home</a>
+          <a href="about.html">About</a>
+          <a href="skills.html">Skills</a>
+          <a href="works.html">Works</a>
+          <a href="writing.html">Writing</a>
+        </div>
+        <div class="foot-col">
+          <h5>Contact</h5>
+          <a data-placeholder="邮箱还没有替换成你自己的" href="mailto:your@email.com">Email</a>
+          <a href="https://github.com/kiteinthelight/career-backend-evidence" target="_blank" rel="noopener">GitHub</a>
+          <a data-placeholder="微信号还没有填" href="#" target="_blank" rel="noopener">微信 / WeChat</a>
+        </div>
+      </div>
+    </div>
+    <div class="foot-bottom">
+      <span>© <span data-year>2026</span> 纸鸢 · ALL RIGHTS RESERVED</span>
+      <span>VANILLA HTML / CSS / JS · DEPLOYED ON GITHUB PAGES</span>
+    </div>
+  </div>
+  <!-- 页脚草地：三层草叶，滚动到页脚时依次长出来 -->
+  <div class="grass-field" aria-hidden="true">
+    <span class="grass-row is-far"><i></i></span>
+    <span class="grass-row is-mid"><i></i></span>
+    <span class="grass-row is-near"><i></i></span>
+  </div>
+</footer>
+
+<script src="assets/js/main.js"></script>
+<script src="assets/js/config.js"></script>
+<script src="assets/js/ai-debug.js"></script>
+</body>
+</html>

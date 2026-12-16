@@ -1,0 +1,374 @@
+{
+  "generated_at": "2026-12-16T04:17:48.822Z",
+  "k6_version": "k6.exe v2.4.0 (commit/dd9395906d, go1.26.11, windows/amd64)",
+  "duration": "90s",
+  "vus": 50,
+  "ttl_seconds": 3,
+  "episode_gap_ms": 500,
+  "modes": [
+    {
+      "id": "single-unprotected",
+      "label": "单实例 · 无保护",
+      "instances": 1,
+      "ports": [
+        3021
+      ],
+      "cache_coalesce": "0",
+      "cache_distributed_lock": "0",
+      "ttl_seconds": 3,
+      "vus": 50,
+      "duration": "90s",
+      "wall_ms": 91065,
+      "http_reqs": 434475,
+      "rps": 4827.5,
+      "http_req_failed_rate": 0,
+      "checks_rate": 1,
+      "latency_ms": {
+        "min": 2.6085,
+        "median": 9.8529,
+        "avg": 10.240514030035985,
+        "p95": 12.3898,
+        "p99": 15.055268000000018,
+        "max": 63.2813
+      },
+      "x_cache": {
+        "HIT": 432975,
+        "MISS": 1500,
+        "COALESCED": 0,
+        "LOCK_WAIT": 0,
+        "OTHER": 0
+      },
+      "bad_responses": 0,
+      "trips_ok_rate": 1,
+      "db_selects_total": 1500,
+      "episodes": 30,
+      "db_per_episode": {
+        "mean": 50,
+        "median": 50,
+        "p95": 50,
+        "max": 50,
+        "min": 50
+      },
+      "db_per_second_peak": 50,
+      "db_seconds_with_queries": 31,
+      "top_episodes": [
+        {
+          "index": 1,
+          "ts": "2026-12-16T04:17:49.914Z",
+          "count": 50,
+          "span_ms": 36
+        },
+        {
+          "index": 2,
+          "ts": "2026-12-16T04:17:52.969Z",
+          "count": 50,
+          "span_ms": 13
+        },
+        {
+          "index": 3,
+          "ts": "2026-12-16T04:17:55.991Z",
+          "count": 50,
+          "span_ms": 13
+        },
+        {
+          "index": 4,
+          "ts": "2026-12-16T04:17:59.018Z",
+          "count": 50,
+          "span_ms": 13
+        },
+        {
+          "index": 5,
+          "ts": "2026-12-16T04:18:02.042Z",
+          "count": 50,
+          "span_ms": 12
+        }
+      ],
+      "lock_key_residue": null,
+      "episode_gap_ms": 500,
+      "raw_stdout": "evidence/raw/k6-single-unprotected.stdout.txt",
+      "summary_json": "evidence/raw/k6-single-unprotected.summary.json",
+      "k6_exit_code": 0
+    },
+    {
+      "id": "single-process",
+      "label": "单实例 · 进程内 single-flight",
+      "instances": 1,
+      "ports": [
+        3021
+      ],
+      "cache_coalesce": "1",
+      "cache_distributed_lock": "0",
+      "ttl_seconds": 3,
+      "vus": 50,
+      "duration": "90s",
+      "wall_ms": 90491,
+      "http_reqs": 432709,
+      "rps": 4807.9,
+      "http_req_failed_rate": 0,
+      "checks_rate": 1,
+      "latency_ms": {
+        "min": 6.3802,
+        "median": 9.9912,
+        "avg": 10.280921388970821,
+        "p95": 12.3649,
+        "p99": 14.2124,
+        "max": 46.07
+      },
+      "x_cache": {
+        "HIT": 431209,
+        "MISS": 30,
+        "COALESCED": 1470,
+        "LOCK_WAIT": 0,
+        "OTHER": 0
+      },
+      "bad_responses": 0,
+      "trips_ok_rate": 1,
+      "db_selects_total": 30,
+      "episodes": 30,
+      "db_per_episode": {
+        "mean": 1,
+        "median": 1,
+        "p95": 1,
+        "max": 1,
+        "min": 1
+      },
+      "db_per_second_peak": 1,
+      "db_seconds_with_queries": 30,
+      "top_episodes": [
+        {
+          "index": 1,
+          "ts": "2026-12-16T04:19:22.601Z",
+          "count": 1,
+          "span_ms": 0
+        },
+        {
+          "index": 2,
+          "ts": "2026-12-16T04:19:25.614Z",
+          "count": 1,
+          "span_ms": 0
+        },
+        {
+          "index": 3,
+          "ts": "2026-12-16T04:19:28.627Z",
+          "count": 1,
+          "span_ms": 0
+        },
+        {
+          "index": 4,
+          "ts": "2026-12-16T04:19:31.640Z",
+          "count": 1,
+          "span_ms": 0
+        },
+        {
+          "index": 5,
+          "ts": "2026-12-16T04:19:34.651Z",
+          "count": 1,
+          "span_ms": 0
+        }
+      ],
+      "lock_key_residue": null,
+      "episode_gap_ms": 500,
+      "raw_stdout": "evidence/raw/k6-single-process.stdout.txt",
+      "summary_json": "evidence/raw/k6-single-process.summary.json",
+      "k6_exit_code": 0
+    },
+    {
+      "id": "two-process",
+      "label": "双实例 · 仅进程内 single-flight",
+      "instances": 2,
+      "ports": [
+        3021,
+        3022
+      ],
+      "cache_coalesce": "1",
+      "cache_distributed_lock": "0",
+      "ttl_seconds": 3,
+      "vus": 50,
+      "duration": "90s",
+      "wall_ms": 91023,
+      "http_reqs": 683192,
+      "rps": 7591,
+      "http_req_failed_rate": 0,
+      "checks_rate": 1,
+      "latency_ms": {
+        "min": 1.0694,
+        "median": 6.1624,
+        "avg": 6.448905685078497,
+        "p95": 8.7232,
+        "p99": 10.6038,
+        "max": 36.8088
+      },
+      "x_cache": {
+        "HIT": 681840,
+        "MISS": 57,
+        "COALESCED": 1295,
+        "LOCK_WAIT": 0,
+        "OTHER": 0
+      },
+      "bad_responses": 0,
+      "trips_ok_rate": 1,
+      "db_selects_total": 57,
+      "episodes": 30,
+      "db_per_episode": {
+        "mean": 1.9,
+        "median": 2,
+        "p95": 2,
+        "max": 2,
+        "min": 1
+      },
+      "db_per_second_peak": 2,
+      "db_seconds_with_queries": 30,
+      "top_episodes": [
+        {
+          "index": 1,
+          "ts": "2026-12-16T04:20:54.751Z",
+          "count": 2,
+          "span_ms": 0
+        },
+        {
+          "index": 3,
+          "ts": "2026-12-16T04:21:00.767Z",
+          "count": 2,
+          "span_ms": 1
+        },
+        {
+          "index": 4,
+          "ts": "2026-12-16T04:21:03.772Z",
+          "count": 2,
+          "span_ms": 1
+        },
+        {
+          "index": 5,
+          "ts": "2026-12-16T04:21:06.781Z",
+          "count": 2,
+          "span_ms": 0
+        },
+        {
+          "index": 6,
+          "ts": "2026-12-16T04:21:09.787Z",
+          "count": 2,
+          "span_ms": 0
+        }
+      ],
+      "lock_key_residue": null,
+      "episode_gap_ms": 500,
+      "raw_stdout": "evidence/raw/k6-two-process.stdout.txt",
+      "summary_json": "evidence/raw/k6-two-process.summary.json",
+      "k6_exit_code": 0
+    },
+    {
+      "id": "two-redislock",
+      "label": "双实例 · Redis 分布式锁 single-flight",
+      "instances": 2,
+      "ports": [
+        3021,
+        3022
+      ],
+      "cache_coalesce": "1",
+      "cache_distributed_lock": "1",
+      "ttl_seconds": 3,
+      "vus": 50,
+      "duration": "90s",
+      "wall_ms": 91126,
+      "http_reqs": 738364,
+      "rps": 8204,
+      "http_req_failed_rate": 0,
+      "checks_rate": 1,
+      "latency_ms": {
+        "min": 0,
+        "median": 5.6845,
+        "avg": 5.965355542117476,
+        "p95": 7.7802,
+        "p99": 9.3882,
+        "max": 68.2117
+      },
+      "x_cache": {
+        "HIT": 736913,
+        "MISS": 30,
+        "COALESCED": 0,
+        "LOCK_WAIT": 1421,
+        "OTHER": 0
+      },
+      "bad_responses": 0,
+      "trips_ok_rate": 1,
+      "db_selects_total": 30,
+      "episodes": 30,
+      "db_per_episode": {
+        "mean": 1,
+        "median": 1,
+        "p95": 1,
+        "max": 1,
+        "min": 1
+      },
+      "db_per_second_peak": 1,
+      "db_seconds_with_queries": 30,
+      "top_episodes": [
+        {
+          "index": 1,
+          "ts": "2026-12-16T04:22:27.599Z",
+          "count": 1,
+          "span_ms": 0
+        },
+        {
+          "index": 2,
+          "ts": "2026-12-16T04:22:30.611Z",
+          "count": 1,
+          "span_ms": 0
+        },
+        {
+          "index": 3,
+          "ts": "2026-12-16T04:22:33.617Z",
+          "count": 1,
+          "span_ms": 0
+        },
+        {
+          "index": 4,
+          "ts": "2026-12-16T04:22:36.627Z",
+          "count": 1,
+          "span_ms": 0
+        },
+        {
+          "index": 5,
+          "ts": "2026-12-16T04:22:39.632Z",
+          "count": 1,
+          "span_ms": 0
+        }
+      ],
+      "lock_key_residue": null,
+      "episode_gap_ms": 500,
+      "raw_stdout": "evidence/raw/k6-two-redislock.stdout.txt",
+      "summary_json": "evidence/raw/k6-two-redislock.summary.json",
+      "k6_exit_code": 0
+    }
+  ],
+  "checks": {
+    "single-unprotected_x_cache_sum_equals_requests": true,
+    "single-unprotected_no_bad_responses": true,
+    "single-unprotected_checks_rate_100pct": true,
+    "single-unprotected_db_queries_equal_miss": true,
+    "single-unprotected_no_lock_residue": true,
+    "single-process_x_cache_sum_equals_requests": true,
+    "single-process_no_bad_responses": true,
+    "single-process_checks_rate_100pct": true,
+    "single-process_db_queries_equal_miss": true,
+    "single-process_no_lock_residue": true,
+    "two-process_x_cache_sum_equals_requests": true,
+    "two-process_no_bad_responses": true,
+    "two-process_checks_rate_100pct": true,
+    "two-process_db_queries_equal_miss": true,
+    "two-process_no_lock_residue": true,
+    "two-redislock_x_cache_sum_equals_requests": true,
+    "two-redislock_no_bad_responses": true,
+    "two-redislock_checks_rate_100pct": true,
+    "two-redislock_db_queries_equal_miss": true,
+    "two-redislock_no_lock_residue": true
+  },
+  "expectations": {
+    "unprotected_amplifies_per_expiry": true,
+    "single_process_one_db_query_per_expiry": true,
+    "two_process_has_more_db_queries_than_single": true,
+    "two_redislock_one_db_query_per_expiry": true,
+    "two_redislock_fewer_db_queries_than_two_process": true
+  },
+  "pass": true
+}

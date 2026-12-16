@@ -1,0 +1,502 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>纸鸢 / Paper Kite — 软件工程 · 后端开发</title>
+<meta name="description" content="纸鸢，闽南师范大学 2026 级软件工程学生。专注后端开发、算法与数据结构、微信小程序工程实践。个人作品集与技术博客。" />
+<meta name="author" content="Paper Kite" />
+<meta property="og:title" content="纸鸢 / Paper Kite — 软件工程 · 后端开发" />
+<meta property="og:description" content="代码即作品。后端开发 / 算法 / 小程序。" />
+<meta property="og:type" content="website" />
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23FAF6ED'/%3E%3Cpath d='M16 7l7 6-7 12-7-12 7-6z' fill='none' stroke='%23C0894F' stroke-width='1.6' stroke-linejoin='round'/%3E%3Cpath d='M16 7v18M9 13h14' stroke='%23C0894F' stroke-width='1.1' opacity='.55'/%3E%3C/svg%3E" />
+<meta name="theme-color" content="#FAF6ED" />
+  <script>document.documentElement.classList.add("js");</script>
+<link rel="stylesheet" href="assets/css/style.css" />
+</head>
+<body data-page="home">
+
+<!-- 氛围层 -->
+<div class="ambient"></div>
+<div class="grid-lines"></div>
+<div class="cursor-glow" id="cursorGlow"></div>
+
+<!-- ================= 导航 ================= -->
+<header class="site-head">
+  <nav class="nav-inner">
+    <a class="brand" href="index.html">
+      <i class="dot"></i>
+      <span>纸鸢</span>
+      <small>/ 2026</small>
+    </a>
+    <div class="nav-links">
+      <a href="index.html" data-nav="home">HOME</a>
+      <a href="about.html" data-nav="about">ABOUT</a>
+      <a href="skills.html" data-nav="skills">SKILLS</a>
+      <a href="works.html" data-nav="works">WORKS</a>
+      <a href="writing.html" data-nav="writing">WRITING</a>
+    </div>
+    <div class="nav-actions">
+      <a class="btn-ghost" href="https://github.com/kiteinthelight/career-backend-evidence" target="_blank" rel="noopener">
+        <svg width="13" height="13" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82a7.4 7.4 0 0 1 2-.27c.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A7.99 7.99 0 0 0 16 8c0-4.42-3.58-8-8-8Z"/></svg>
+        <span>GITHUB</span>
+      </a>
+      <button class="nav-toggle" aria-label="打开菜单" aria-expanded="false"><span></span></button>
+    </div>
+  </nav>
+</header>
+
+<main class="page">
+
+  <!-- ================= HERO ================= -->
+  <section class="hero">
+    <!-- 主视觉：风筝 · 落日 · 草地 -->
+    <div class="hero-media" aria-hidden="true"></div>
+
+    <!-- 天空里的风筝：纸鸢本体轻晃、尾巴与线跟着风走。
+         画法与背景照片里那只一致 —— 不描边，纸面靠同色系的一点点深浅和一层柔光落影立起来。 -->
+    <div class="sky-kite" aria-hidden="true">
+      <svg viewBox="0 0 180 300" fill="none">
+        <defs>
+          <!-- 纸面：受光的一角 → 中间调 → 背光的下摆，三段之间只差一点点 -->
+          <linearGradient id="kitePaper" x1="0.18" y1="0.04" x2="0.82" y2="0.98">
+            <stop offset="0" stop-color="#FCF2DC" />
+            <stop offset="0.34" stop-color="#F0D7AE" />
+            <stop offset="1" stop-color="#CDA06A" />
+          </linearGradient>
+          <!-- 背光面：从右上一路压到左下，纸才有厚度 -->
+          <linearGradient id="kiteShade" x1="0.72" y1="0.1" x2="0.1" y2="0.95">
+            <stop offset="0.3" stop-color="#7A4E22" stop-opacity="0" />
+            <stop offset="1" stop-color="#7A4E22" stop-opacity="0.18" />
+          </linearGradient>
+          <!-- 线下端渐隐，像被云气吞掉，不会在半空硬断 -->
+          <linearGradient id="stringFade" x1="0" y1="142" x2="0" y2="300" gradientUnits="userSpaceOnUse">
+            <stop offset="0" stop-color="#7C5528" stop-opacity="0.46" />
+            <stop offset="0.55" stop-color="#7C5528" stop-opacity="0.2" />
+            <stop offset="1" stop-color="#7C5528" stop-opacity="0" />
+          </linearGradient>
+          <clipPath id="kiteClip">
+            <path d="M90 16C108 34 138 64 152 84C138 102 110 124 90 142C70 124 42 102 28 84C42 64 72 34 90 16Z" />
+          </clipPath>
+          <!-- 边缘柔化 + 一层大半径落影：代替描边把纸从天空里托出来 -->
+          <filter id="kiteSoft" x="-40%" y="-32%" width="180%" height="168%">
+            <feGaussianBlur stdDeviation="0.7" />
+            <feDropShadow dx="1" dy="4" stdDeviation="7" flood-color="#7E5528" flood-opacity="0.24" />
+          </filter>
+          <!-- 纸纹：细颗粒，正片叠底，只在近处感觉得到 -->
+          <filter id="kiteGrain" x="0" y="0" width="100%" height="100%">
+            <feTurbulence type="fractalNoise" baseFrequency="0.78" numOctaves="3" seed="9" />
+            <feColorMatrix type="saturate" values="0" />
+          </filter>
+        </defs>
+
+        <!-- 风筝线：一根几乎看不见的发丝，一路垂到画面下沿 -->
+        <path class="kite-string" d="M90 142C98 196 84 250 94 300"
+              stroke="url(#stringFade)" stroke-width="1.2" stroke-linecap="round" />
+
+        <!-- 尾巴：两条软飘带 + 两片纸结，向右甩开，与垂线分开 -->
+        <g class="kite-tail">
+          <path d="M96 140C118 152 132 176 124 208" stroke="#9C6C3C" stroke-opacity="0.42"
+                stroke-width="2.4" stroke-linecap="round" />
+          <path d="M100 148C112 156 120 168 118 182" stroke="#B0855A" stroke-opacity="0.28"
+                stroke-width="1.8" stroke-linecap="round" />
+          <path d="M127 194C136 190 141 197 134 202C126 206 121 199 127 194Z"
+                fill="#F5E4C6" fill-opacity="0.7" />
+          <path d="M124 172C132 168 137 174 131 179C124 183 119 177 124 172Z"
+                fill="#F5E4C6" fill-opacity="0.55" />
+        </g>
+
+        <!-- 纸鸢本体：没有描边，只有一折两面的深浅 -->
+        <g class="kite-body">
+          <g filter="url(#kiteSoft)">
+            <path d="M90 16C108 34 138 64 152 84C138 102 110 124 90 142C70 124 42 102 28 84C42 64 72 34 90 16Z"
+                  fill="url(#kitePaper)" />
+            <!-- 迎光的一面：只比另一面亮一点点，折痕就是这条边 -->
+            <path d="M90 16C108 34 138 64 152 84C138 102 110 124 90 142Z"
+                  fill="#FFFCF3" fill-opacity="0.3" />
+            <path d="M90 16C108 34 138 64 152 84C138 102 110 124 90 142C70 124 42 102 28 84C42 64 72 34 90 16Z"
+                  fill="url(#kiteShade)" />
+          </g>
+          <rect x="20" y="10" width="140" height="140" clip-path="url(#kiteClip)"
+                filter="url(#kiteGrain)" opacity="0.22" style="mix-blend-mode:multiply" />
+        </g>
+      </svg>
+    </div>
+
+    <!-- 放飞：三只小的从左侧、正前、右下依次升空；中间那条长长的，是龙头串风筝 -->
+    <div class="kite-far kite-far--c kf--rose" aria-hidden="true"></div>
+    <div class="kite-far kite-far--b kf--apricot" aria-hidden="true"></div>
+    <div class="kite-far kite-far--a kf--paper" aria-hidden="true"></div>
+
+    <!-- 龙形串风筝：一条红橙色圆片串，被风兜成一张软 S；右端小龙头，左端甩几缕细飘带 -->
+    <div class="kite-dragon" aria-hidden="true">
+      <svg viewBox="0 0 470 214" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <linearGradient id="cordFade" x1="1" y1="0" x2="0.5" y2="0.5">
+            <stop offset="0" stop-color="#8B6238" stop-opacity="0"/>
+            <stop offset="0.5" stop-color="#8B6238" stop-opacity=".2"/>
+            <stop offset="1" stop-color="#8B6238" stop-opacity=".42"/>
+          </linearGradient>
+          <filter id="dragonSoft" x="-30%" y="-30%" width="160%" height="160%">
+            <feGaussianBlur stdDeviation="0.2" />
+            <feDropShadow dx="0.4" dy="1.1" stdDeviation="1.3" flood-color="#8A3A22" flood-opacity="0.22" />
+          </filter>
+        </defs>
+        <path d="M449 87C457 80 464 74 470 70" stroke="url(#cordFade)" stroke-width="1" fill="none" stroke-linecap="round"/>
+        <g filter="url(#dragonSoft)">
+        <path d="M31 98.6C17 90.6 1 86.6 -11 85.6" stroke="#7C90A3" stroke-opacity="0.4" stroke-width="0.9" fill="none" stroke-linecap="round"/>
+        <path d="M31 99.3C16 95.3 -1 93.3 -14 96.3" stroke="#7C90A3" stroke-opacity="0.46" stroke-width="1.0" fill="none" stroke-linecap="round"/>
+        <path d="M31 100C17 102 0 103 -13 106" stroke="#7C90A3" stroke-opacity="0.34" stroke-width="0.9" fill="none" stroke-linecap="round"/>
+        <path d="M31 100.7C19 106.7 4 109.7 -7 114.7" stroke="#7C90A3" stroke-opacity="0.26" stroke-width="0.8" fill="none" stroke-linecap="round"/>
+        <path d="M31 101.4C21 109.4 10 114.4 1 121.4" stroke="#7C90A3" stroke-opacity="0.2" stroke-width="0.75" fill="none" stroke-linecap="round"/>
+        <g class="ds" style="--i:0;--amp:0"><path d="M413 99L406 100" stroke="#8A3A26" stroke-opacity=".18" stroke-width=".9"/><circle cx="406" cy="100" r="5" fill="#8C3122"/><circle cx="406" cy="100" r="4.2" fill="#9A4630"/><path d="M403.2 98.1a4 4 0 0 0 5.5 1.1" stroke="#EDA98E" stroke-opacity=".16" stroke-width=".8" fill="none" stroke-linecap="round"/><circle cx="406" cy="100" r="1" fill="#5B1F15" fill-opacity=".42"/><path d="M408.1 95.9Q405.5 92.8 402.9 93.4" stroke="#4A4732" stroke-opacity=".28" stroke-width="1.1" fill="none" stroke-linecap="round"/></g>
+        <g class="ds" style="--i:1;--amp:0.1"><path d="M406 100L394.6 97.2" stroke="#8A3A26" stroke-opacity=".18" stroke-width=".9"/><circle cx="394.6" cy="97.2" r="5" fill="#822C1F"/><circle cx="394.6" cy="97.2" r="4.2" fill="#8F4029"/><path d="M391.9 95.3a4 4 0 0 0 5.5 1.1" stroke="#EDA98E" stroke-opacity=".16" stroke-width=".8" fill="none" stroke-linecap="round"/><circle cx="394.6" cy="97.2" r="1" fill="#5B1F15" fill-opacity=".42"/><path d="M396.7 93.1Q394.1 90.1 391.5 90.7" stroke="#4A4732" stroke-opacity=".28" stroke-width="1.1" fill="none" stroke-linecap="round"/></g>
+        <g class="ds" style="--i:2;--amp:0.1"><path d="M394.6 97.2L383.2 94.5" stroke="#8A3A26" stroke-opacity=".18" stroke-width=".9"/><circle cx="383.2" cy="94.5" r="4.9" fill="#963F2B"/><circle cx="383.2" cy="94.5" r="4.2" fill="#A04D34"/><path d="M380.5 92.6a4 4 0 0 0 5.4 1.1" stroke="#EDA98E" stroke-opacity=".16" stroke-width=".8" fill="none" stroke-linecap="round"/><circle cx="383.2" cy="94.5" r="1" fill="#5B1F15" fill-opacity=".42"/><path d="M385.3 90.4Q382.7 86.8 380.1 87.5" stroke="#4A4732" stroke-opacity=".28" stroke-width="1.1" fill="none" stroke-linecap="round"/></g>
+        <g class="ds" style="--i:3;--amp:0.2"><path d="M383.2 94.5L371.7 91.9" stroke="#8A3A26" stroke-opacity=".18" stroke-width=".9"/><circle cx="371.7" cy="91.9" r="4.9" fill="#7A281B"/><circle cx="371.7" cy="91.9" r="4.1" fill="#873A26"/><path d="M369 90.1a3.9 3.9 0 0 0 5.4 1.1" stroke="#EDA98E" stroke-opacity=".16" stroke-width=".8" fill="none" stroke-linecap="round"/><circle cx="371.7" cy="91.9" r="1" fill="#5B1F15" fill-opacity=".42"/><path d="M373.8 87.9Q371.3 84.4 368.7 85.1" stroke="#4A4732" stroke-opacity=".28" stroke-width="1.1" fill="none" stroke-linecap="round"/></g>
+        <g class="ds" style="--i:4;--amp:0.2"><path d="M371.7 91.9L360.3 89.6" stroke="#8A3A26" stroke-opacity=".18" stroke-width=".9"/><circle cx="360.3" cy="89.6" r="4.9" fill="#8C3122"/><circle cx="360.3" cy="89.6" r="4.1" fill="#9A4630"/><path d="M357.6 87.7a3.9 3.9 0 0 0 5.4 1.1" stroke="#EDA98E" stroke-opacity=".16" stroke-width=".8" fill="none" stroke-linecap="round"/><circle cx="360.3" cy="89.6" r="1" fill="#5B1F15" fill-opacity=".42"/><path d="M362.3 85.6Q359.8 84.3 357.2 84.4" stroke="#4A4732" stroke-opacity=".28" stroke-width="1.1" fill="none" stroke-linecap="round"/></g>
+        <g class="ds" style="--i:5;--amp:0.2"><path d="M360.3 89.6L348.7 87.5" stroke="#8A3A26" stroke-opacity=".18" stroke-width=".9"/><circle cx="348.7" cy="87.5" r="4.9" fill="#822C1F"/><circle cx="348.7" cy="87.5" r="4.1" fill="#8F4029"/><path d="M346 85.6a3.9 3.9 0 0 0 5.4 1.1" stroke="#EDA98E" stroke-opacity=".16" stroke-width=".8" fill="none" stroke-linecap="round"/><circle cx="348.7" cy="87.5" r="1" fill="#5B1F15" fill-opacity=".42"/><path d="M350.8 83.5Q348.2 82 345.7 82.2" stroke="#4A4732" stroke-opacity=".28" stroke-width="1.1" fill="none" stroke-linecap="round"/></g>
+        <g class="ds" style="--i:6;--amp:0.3"><path d="M348.7 87.5L337.1 85.9" stroke="#8A3A26" stroke-opacity=".18" stroke-width=".9"/><circle cx="337.1" cy="85.9" r="4.8" fill="#963F2B"/><circle cx="337.1" cy="85.9" r="4.1" fill="#A04D34"/><path d="M334.4 84.1a3.9 3.9 0 0 0 5.3 1.1" stroke="#EDA98E" stroke-opacity=".16" stroke-width=".8" fill="none" stroke-linecap="round"/><circle cx="337.1" cy="85.9" r="1" fill="#5B1F15" fill-opacity=".42"/><path d="M339.1 81.9Q336.6 80.3 334.1 80.5" stroke="#4A4732" stroke-opacity=".28" stroke-width="1.1" fill="none" stroke-linecap="round"/></g>
+        <g class="ds" style="--i:7;--amp:0.4"><path d="M337.1 85.9L325.4 84.8" stroke="#8A3A26" stroke-opacity=".18" stroke-width=".9"/><circle cx="325.4" cy="84.8" r="4.8" fill="#7A281B"/><circle cx="325.4" cy="84.8" r="4" fill="#A83C29"/><path d="M322.8 83a3.9 3.9 0 0 0 5.3 1.1" stroke="#EDA98E" stroke-opacity=".16" stroke-width=".8" fill="none" stroke-linecap="round"/><circle cx="325.4" cy="84.8" r="1" fill="#5B1F15" fill-opacity=".42"/><path d="M327.4 80.9Q324.9 79 322.4 79.3" stroke="#4A4732" stroke-opacity=".28" stroke-width="1.1" fill="none" stroke-linecap="round"/></g>
+        <g class="ds" style="--i:8;--amp:0.4"><path d="M325.4 84.8L313.7 84.1" stroke="#8A3A26" stroke-opacity=".18" stroke-width=".9"/><circle cx="313.7" cy="84.1" r="4.8" fill="#8C3122"/><circle cx="313.7" cy="84.1" r="4" fill="#BE4B34"/><path d="M311.1 82.3a3.8 3.8 0 0 0 5.3 1.1" stroke="#EDA98E" stroke-opacity=".16" stroke-width=".8" fill="none" stroke-linecap="round"/><circle cx="313.7" cy="84.1" r="1" fill="#5B1F15" fill-opacity=".42"/><path d="M315.7 80.2Q313.2 76.2 310.7 77.1" stroke="#4A4732" stroke-opacity=".28" stroke-width="1.1" fill="none" stroke-linecap="round"/></g>
+        <g class="ds" style="--i:9;--amp:0.5"><path d="M313.7 84.1L302 84" stroke="#8A3A26" stroke-opacity=".18" stroke-width=".9"/><circle cx="302" cy="84" r="4.8" fill="#822C1F"/><circle cx="302" cy="84" r="4" fill="#B2442E"/><path d="M299.4 82.1a3.8 3.8 0 0 0 5.2 1" stroke="#EDA98E" stroke-opacity=".16" stroke-width=".8" fill="none" stroke-linecap="round"/><circle cx="302" cy="84" r="1" fill="#5B1F15" fill-opacity=".42"/><path d="M304 80Q301.5 76.6 299 77.3" stroke="#4A4732" stroke-opacity=".28" stroke-width="1" fill="none" stroke-linecap="round"/></g>
+        <g class="ds" style="--i:10;--amp:0.5"><path d="M302 84L290.3 84.5" stroke="#8A3A26" stroke-opacity=".18" stroke-width=".9"/><circle cx="290.3" cy="84.5" r="4.7" fill="#963F2B"/><circle cx="290.3" cy="84.5" r="4" fill="#C4563F"/><path d="M287.7 82.7a3.8 3.8 0 0 0 5.2 1" stroke="#EDA98E" stroke-opacity=".16" stroke-width=".8" fill="none" stroke-linecap="round"/><circle cx="290.3" cy="84.5" r="0.9" fill="#5B1F15" fill-opacity=".42"/><path d="M292.3 80.6Q289.8 78.1 287.3 78.6" stroke="#4A4732" stroke-opacity=".28" stroke-width="1" fill="none" stroke-linecap="round"/></g>
+        <g class="ds" style="--i:11;--amp:0.6"><path d="M290.3 84.5L278.6 85.9" stroke="#8A3A26" stroke-opacity=".18" stroke-width=".9"/><circle cx="278.6" cy="85.9" r="4.7" fill="#7A281B"/><circle cx="278.6" cy="85.9" r="4" fill="#A83C29"/><path d="M276 84.1a3.8 3.8 0 0 0 5.2 1" stroke="#EDA98E" stroke-opacity=".16" stroke-width=".8" fill="none" stroke-linecap="round"/><circle cx="278.6" cy="85.9" r="0.9" fill="#5B1F15" fill-opacity=".42"/><path d="M280.6 82Q278.1 79.6 275.7 80" stroke="#4A4732" stroke-opacity=".28" stroke-width="1" fill="none" stroke-linecap="round"/></g>
+        <g class="ds" style="--i:12;--amp:0.6"><path d="M278.6 85.9L267 87.8" stroke="#8A3A26" stroke-opacity=".18" stroke-width=".9"/><circle cx="267" cy="87.8" r="4.7" fill="#8C3122"/><circle cx="267" cy="87.8" r="3.9" fill="#BE4B34"/><path d="M264.5 86a3.8 3.8 0 0 0 5.2 1" stroke="#EDA98E" stroke-opacity=".16" stroke-width=".8" fill="none" stroke-linecap="round"/><circle cx="267" cy="87.8" r="0.9" fill="#5B1F15" fill-opacity=".42"/><path d="M269 84Q266.6 83.3 264.1 83.2" stroke="#4A4732" stroke-opacity=".28" stroke-width="1" fill="none" stroke-linecap="round"/></g>
+        <g class="ds" style="--i:13;--amp:0.7"><path d="M267 87.8L255.6 90.3" stroke="#8A3A26" stroke-opacity=".18" stroke-width=".9"/><circle cx="255.6" cy="90.3" r="4.7" fill="#822C1F"/><circle cx="255.6" cy="90.3" r="3.9" fill="#B2442E"/><path d="M253 88.5a3.7 3.7 0 0 0 5.1 1" stroke="#EDA98E" stroke-opacity=".16" stroke-width=".8" fill="none" stroke-linecap="round"/><circle cx="255.6" cy="90.3" r="0.9" fill="#5B1F15" fill-opacity=".42"/><path d="M257.5 86.5Q255.1 85 252.7 85.2" stroke="#4A4732" stroke-opacity=".28" stroke-width="1" fill="none" stroke-linecap="round"/></g>
+        <g class="ds" style="--i:14;--amp:0.7"><path d="M255.6 90.3L244.3 93.4" stroke="#8A3A26" stroke-opacity=".18" stroke-width=".9"/><circle cx="244.3" cy="93.4" r="4.6" fill="#963F2B"/><circle cx="244.3" cy="93.4" r="3.9" fill="#C4563F"/><path d="M241.7 91.6a3.7 3.7 0 0 0 5.1 1" stroke="#EDA98E" stroke-opacity=".16" stroke-width=".8" fill="none" stroke-linecap="round"/><circle cx="244.3" cy="93.4" r="0.9" fill="#5B1F15" fill-opacity=".42"/><path d="M246.2 89.6Q243.8 86.8 241.4 87.3" stroke="#4A4732" stroke-opacity=".28" stroke-width="1" fill="none" stroke-linecap="round"/></g>
+        <g class="ds" style="--i:15;--amp:0.8"><path d="M244.3 93.4L233 96.7" stroke="#8A3A26" stroke-opacity=".18" stroke-width=".9"/><circle cx="233" cy="96.7" r="4.6" fill="#7A281B"/><circle cx="233" cy="96.7" r="3.9" fill="#A83C29"/><path d="M230.5 94.9a3.7 3.7 0 0 0 5.1 1" stroke="#EDA98E" stroke-opacity=".16" stroke-width=".8" fill="none" stroke-linecap="round"/><circle cx="233" cy="96.7" r="0.9" fill="#5B1F15" fill-opacity=".42"/><path d="M234.9 92.9Q232.5 90.2 230.1 90.8" stroke="#4A4732" stroke-opacity=".28" stroke-width="1" fill="none" stroke-linecap="round"/></g>
+        <g class="ds" style="--i:16;--amp:0.8"><path d="M233 96.7L221.9 100.3" stroke="#8A3A26" stroke-opacity=".18" stroke-width=".9"/><circle cx="221.9" cy="100.3" r="4.6" fill="#8C3122"/><circle cx="221.9" cy="100.3" r="3.9" fill="#BE4B34"/><path d="M219.3 98.6a3.7 3.7 0 0 0 5 1" stroke="#EDA98E" stroke-opacity=".16" stroke-width=".8" fill="none" stroke-linecap="round"/><circle cx="221.9" cy="100.3" r="0.9" fill="#5B1F15" fill-opacity=".42"/><path d="M223.8 96.6Q221.4 92.7 219 93.6" stroke="#4A4732" stroke-opacity=".28" stroke-width="1" fill="none" stroke-linecap="round"/></g>
+        <g class="ds" style="--i:17;--amp:0.9"><path d="M221.9 100.3L210.8 104.3" stroke="#8A3A26" stroke-opacity=".18" stroke-width=".9"/><circle cx="210.8" cy="104.3" r="4.6" fill="#822C1F"/><circle cx="210.8" cy="104.3" r="3.8" fill="#B2442E"/><path d="M208.3 102.5a3.6 3.6 0 0 0 5 1" stroke="#EDA98E" stroke-opacity=".16" stroke-width=".8" fill="none" stroke-linecap="round"/><circle cx="210.8" cy="104.3" r="0.9" fill="#5B1F15" fill-opacity=".42"/><path d="M212.7 100.5Q210.3 97.7 208 98.2" stroke="#4A4732" stroke-opacity=".28" stroke-width="1" fill="none" stroke-linecap="round"/></g>
+        <g class="ds" style="--i:18;--amp:0.9"><path d="M210.8 104.3L199.7 108.1" stroke="#8A3A26" stroke-opacity=".18" stroke-width=".9"/><circle cx="199.7" cy="108.1" r="4.5" fill="#963F2B"/><circle cx="199.7" cy="108.1" r="3.8" fill="#C4563F"/><path d="M197.2 106.4a3.6 3.6 0 0 0 5 1" stroke="#EDA98E" stroke-opacity=".16" stroke-width=".8" fill="none" stroke-linecap="round"/><circle cx="199.7" cy="108.1" r="0.9" fill="#5B1F15" fill-opacity=".42"/><path d="M201.6 104.4Q199.3 103.2 196.9 103.3" stroke="#4A4732" stroke-opacity=".28" stroke-width="1" fill="none" stroke-linecap="round"/></g>
+        <g class="ds" style="--i:19;--amp:1"><path d="M199.7 108.1L188.6 111.8" stroke="#8A3A26" stroke-opacity=".18" stroke-width=".9"/><circle cx="188.6" cy="111.8" r="4.5" fill="#7A281B"/><circle cx="188.6" cy="111.8" r="3.8" fill="#A83C29"/><path d="M186.1 110.1a3.6 3.6 0 0 0 5 1" stroke="#EDA98E" stroke-opacity=".16" stroke-width=".8" fill="none" stroke-linecap="round"/><circle cx="188.6" cy="111.8" r="0.9" fill="#5B1F15" fill-opacity=".42"/><path d="M190.5 108.1Q188.1 106.4 185.8 106.7" stroke="#4A4732" stroke-opacity=".28" stroke-width="1" fill="none" stroke-linecap="round"/></g>
+        <g class="ds" style="--i:20;--amp:1"><path d="M188.6 111.8L177.4 115.4" stroke="#8A3A26" stroke-opacity=".18" stroke-width=".9"/><circle cx="177.4" cy="115.4" r="4.5" fill="#8C3122"/><circle cx="177.4" cy="115.4" r="3.8" fill="#BE4B34"/><path d="M174.9 113.7a3.6 3.6 0 0 0 4.9 1" stroke="#EDA98E" stroke-opacity=".16" stroke-width=".8" fill="none" stroke-linecap="round"/><circle cx="177.4" cy="115.4" r="0.9" fill="#5B1F15" fill-opacity=".42"/><path d="M179.3 111.7Q177 110.6 174.6 110.7" stroke="#4A4732" stroke-opacity=".28" stroke-width="1" fill="none" stroke-linecap="round"/></g>
+        <g class="ds" style="--i:21;--amp:1.1"><path d="M177.4 115.4L166.1 118.5" stroke="#8A3A26" stroke-opacity=".18" stroke-width=".9"/><circle cx="166.1" cy="118.5" r="4.5" fill="#822C1F"/><circle cx="166.1" cy="118.5" r="3.7" fill="#B2442E"/><path d="M163.6 116.8a3.6 3.6 0 0 0 4.9 1" stroke="#EDA98E" stroke-opacity=".16" stroke-width=".8" fill="none" stroke-linecap="round"/><circle cx="166.1" cy="118.5" r="0.9" fill="#5B1F15" fill-opacity=".42"/><path d="M168 114.8Q165.7 112.7 163.3 113.1" stroke="#4A4732" stroke-opacity=".28" stroke-width="1" fill="none" stroke-linecap="round"/></g>
+        <g class="ds" style="--i:22;--amp:1.1"><path d="M166.1 118.5L154.7 121.1" stroke="#8A3A26" stroke-opacity=".18" stroke-width=".9"/><circle cx="154.7" cy="121.1" r="4.4" fill="#963F2B"/><circle cx="154.7" cy="121.1" r="3.7" fill="#C4563F"/><path d="M152.2 119.4a3.5 3.5 0 0 0 4.9 1" stroke="#EDA98E" stroke-opacity=".16" stroke-width=".8" fill="none" stroke-linecap="round"/><circle cx="154.7" cy="121.1" r="0.9" fill="#5B1F15" fill-opacity=".42"/><path d="M156.5 117.5Q154.2 113.8 151.9 114.6" stroke="#4A4732" stroke-opacity=".28" stroke-width="1" fill="none" stroke-linecap="round"/></g>
+        <g class="ds" style="--i:23;--amp:1.1"><path d="M154.7 121.1L143.1 123.1" stroke="#8A3A26" stroke-opacity=".18" stroke-width=".9"/><circle cx="143.1" cy="123.1" r="4.4" fill="#7A281B"/><circle cx="143.1" cy="123.1" r="3.7" fill="#A83C29"/><path d="M140.7 121.5a3.5 3.5 0 0 0 4.8 1" stroke="#EDA98E" stroke-opacity=".16" stroke-width=".8" fill="none" stroke-linecap="round"/><circle cx="143.1" cy="123.1" r="0.9" fill="#5B1F15" fill-opacity=".42"/><path d="M145 119.5Q142.7 116.7 140.4 117.3" stroke="#4A4732" stroke-opacity=".28" stroke-width="1" fill="none" stroke-linecap="round"/></g>
+        <g class="ds" style="--i:24;--amp:1.1"><path d="M143.1 123.1L131.5 124.4" stroke="#8A3A26" stroke-opacity=".18" stroke-width=".9"/><circle cx="131.5" cy="124.4" r="4.4" fill="#8C3122"/><circle cx="131.5" cy="124.4" r="3.7" fill="#BE4B34"/><path d="M129 122.7a3.5 3.5 0 0 0 4.8 1" stroke="#EDA98E" stroke-opacity=".16" stroke-width=".8" fill="none" stroke-linecap="round"/><circle cx="131.5" cy="124.4" r="0.9" fill="#5B1F15" fill-opacity=".42"/><path d="M133.3 120.8Q131 118 128.7 118.6" stroke="#4A4732" stroke-opacity=".28" stroke-width="1" fill="none" stroke-linecap="round"/></g>
+        <g class="ds" style="--i:25;--amp:1.1"><path d="M131.5 124.4L119.7 124.7" stroke="#8A3A26" stroke-opacity=".18" stroke-width=".9"/><circle cx="119.7" cy="124.7" r="4.4" fill="#822C1F"/><circle cx="119.7" cy="124.7" r="3.7" fill="#B2442E"/><path d="M117.3 123.1a3.5 3.5 0 0 0 4.8 1" stroke="#EDA98E" stroke-opacity=".16" stroke-width=".8" fill="none" stroke-linecap="round"/><circle cx="119.7" cy="124.7" r="0.9" fill="#5B1F15" fill-opacity=".42"/><path d="M121.6 121.2Q119.3 119.2 117 119.5" stroke="#4A4732" stroke-opacity=".28" stroke-width="1" fill="none" stroke-linecap="round"/></g>
+        <g class="ds" style="--i:26;--amp:1.1"><path d="M119.7 124.7L108 124.3" stroke="#8A3A26" stroke-opacity=".18" stroke-width=".9"/><circle cx="108" cy="124.3" r="4.3" fill="#963F2B"/><circle cx="108" cy="124.3" r="3.6" fill="#C4563F"/><path d="M105.6 122.7a3.5 3.5 0 0 0 4.8 1" stroke="#EDA98E" stroke-opacity=".16" stroke-width=".8" fill="none" stroke-linecap="round"/><circle cx="108" cy="124.3" r="0.9" fill="#5B1F15" fill-opacity=".42"/><path d="M109.8 120.8Q107.6 120.3 105.3 120.2" stroke="#4A4732" stroke-opacity=".28" stroke-width="1" fill="none" stroke-linecap="round"/></g>
+        <g class="ds" style="--i:27;--amp:1.1"><path d="M108 124.3L96.4 123" stroke="#8A3A26" stroke-opacity=".18" stroke-width=".9"/><circle cx="96.4" cy="123" r="4.3" fill="#7A281B"/><circle cx="96.4" cy="123" r="3.6" fill="#A83C29"/><path d="M94 121.3a3.4 3.4 0 0 0 4.7 0.9" stroke="#EDA98E" stroke-opacity=".16" stroke-width=".8" fill="none" stroke-linecap="round"/><circle cx="96.4" cy="123" r="0.9" fill="#5B1F15" fill-opacity=".42"/><path d="M98.2 119.4Q95.9 117.7 93.7 118" stroke="#4A4732" stroke-opacity=".28" stroke-width="0.9" fill="none" stroke-linecap="round"/></g>
+        <g class="ds" style="--i:28;--amp:1.1"><path d="M96.4 123L84.9 120.5" stroke="#8A3A26" stroke-opacity=".18" stroke-width=".9"/><circle cx="84.9" cy="120.5" r="4.3" fill="#8C3122"/><circle cx="84.9" cy="120.5" r="3.6" fill="#BE4B34"/><path d="M82.6 118.9a3.4 3.4 0 0 0 4.7 0.9" stroke="#EDA98E" stroke-opacity=".16" stroke-width=".8" fill="none" stroke-linecap="round"/><circle cx="84.9" cy="120.5" r="0.9" fill="#5B1F15" fill-opacity=".42"/><path d="M86.7 117Q84.5 114.8 82.3 115.2" stroke="#4A4732" stroke-opacity=".28" stroke-width="0.9" fill="none" stroke-linecap="round"/></g>
+        <g class="ds" style="--i:29;--amp:1.1"><path d="M84.9 120.5L73.6 117.3" stroke="#8A3A26" stroke-opacity=".18" stroke-width=".9"/><circle cx="73.6" cy="117.3" r="4.3" fill="#822C1F"/><circle cx="73.6" cy="117.3" r="3.6" fill="#B2442E"/><path d="M71.3 115.6a3.4 3.4 0 0 0 4.7 0.9" stroke="#EDA98E" stroke-opacity=".16" stroke-width=".8" fill="none" stroke-linecap="round"/><circle cx="73.6" cy="117.3" r="0.9" fill="#5B1F15" fill-opacity=".42"/><path d="M75.4 113.8Q73.2 111.2 71 111.7" stroke="#4A4732" stroke-opacity=".28" stroke-width="0.9" fill="none" stroke-linecap="round"/></g>
+        <g class="ds" style="--i:30;--amp:1.1"><path d="M73.6 117.3L62.6 113.2" stroke="#8A3A26" stroke-opacity=".18" stroke-width=".9"/><circle cx="62.6" cy="113.2" r="4.2" fill="#963F2B"/><circle cx="62.6" cy="113.2" r="3.6" fill="#C4563F"/><path d="M60.3 111.6a3.4 3.4 0 0 0 4.7 0.9" stroke="#EDA98E" stroke-opacity=".16" stroke-width=".8" fill="none" stroke-linecap="round"/><circle cx="62.6" cy="113.2" r="0.8" fill="#5B1F15" fill-opacity=".42"/><path d="M64.4 109.7Q62.2 106 60 106.8" stroke="#4A4732" stroke-opacity=".28" stroke-width="0.9" fill="none" stroke-linecap="round"/></g>
+        <g class="ds" style="--i:31;--amp:1.1"><path d="M62.6 113.2L51.8 108.7" stroke="#8A3A26" stroke-opacity=".18" stroke-width=".9"/><circle cx="51.8" cy="108.7" r="4.2" fill="#7A281B"/><circle cx="51.8" cy="108.7" r="3.5" fill="#A83C29"/><path d="M49.5 107.1a3.4 3.4 0 0 0 4.6 0.9" stroke="#EDA98E" stroke-opacity=".16" stroke-width=".8" fill="none" stroke-linecap="round"/><circle cx="51.8" cy="108.7" r="0.8" fill="#5B1F15" fill-opacity=".42"/><path d="M53.5 105.3Q51.4 103.1 49.2 103.5" stroke="#4A4732" stroke-opacity=".28" stroke-width="0.9" fill="none" stroke-linecap="round"/></g>
+        <g class="ds" style="--i:32;--amp:1.1"><path d="M51.8 108.7L40.9 104.4" stroke="#8A3A26" stroke-opacity=".18" stroke-width=".9"/><circle cx="40.9" cy="104.4" r="4.2" fill="#8C3122"/><circle cx="40.9" cy="104.4" r="3.5" fill="#BE4B34"/><path d="M38.6 102.8a3.3 3.3 0 0 0 4.6 0.9" stroke="#EDA98E" stroke-opacity=".16" stroke-width=".8" fill="none" stroke-linecap="round"/><circle cx="40.9" cy="104.4" r="0.8" fill="#5B1F15" fill-opacity=".42"/><path d="M42.6 101Q40.5 99.5 38.3 99.7" stroke="#4A4732" stroke-opacity=".28" stroke-width="0.9" fill="none" stroke-linecap="round"/></g>
+        <g class="ds" style="--i:33;--amp:1.1"><path d="M40.9 104.4L30 100" stroke="#8A3A26" stroke-opacity=".18" stroke-width=".9"/><circle cx="30" cy="100" r="4.2" fill="#822C1F"/><circle cx="30" cy="100" r="3.5" fill="#B2442E"/><path d="M27.7 98.4a3.3 3.3 0 0 0 4.6 0.9" stroke="#EDA98E" stroke-opacity=".16" stroke-width=".8" fill="none" stroke-linecap="round"/><circle cx="30" cy="100" r="0.8" fill="#5B1F15" fill-opacity=".42"/><path d="M31.7 96.6Q29.6 95.1 27.4 95.3" stroke="#4A4732" stroke-opacity=".28" stroke-width="0.9" fill="none" stroke-linecap="round"/></g>
+        
+        <!-- 龙头：侧面朝右，吻尖上翘、张口、两角后掠。整体压成一团暗橄榄色的剪影，
+             只留红口、骨角、一点琥珀色眼睛 —— 这么小一片，细节多了反而假 -->
+        <g class="dragon-head">
+          <!-- 颌下红穗：两缕，往下卷 -->
+          <path d="M433 107C436 114 433 120 428 123C424 125 421 124 421 121" stroke="#9C3425" stroke-opacity=".6" stroke-width="1.9" fill="none" stroke-linecap="round"/>
+          <path d="M428 123C425 128 421 130 418 128" stroke="#832A1F" stroke-opacity=".42" stroke-width="1.4" fill="none" stroke-linecap="round"/>
+          <!-- 后颈：收进串里，别留一个圆块 -->
+          <path d="M394 96C399 92 408 92 414 96C418 99 419 102 418 105C415 108 408 109 400 108C395 107 393 102 394 96Z" fill="#4E4A2E"/>
+          <!-- 角：两根细角往上后方掠，末端带一个小叉 -->
+          <path d="M416 84C411 78 405 75 399 75C404 78 408 81 411 87Z" fill="#C1AD7E" stroke="#6F4A2C" stroke-opacity=".2" stroke-width=".5"/>
+          <path d="M422 82C420 74 416 68 410 64C413 70 414 77 415 83Z" fill="#B4A176" stroke="#6F4A2C" stroke-opacity=".2" stroke-width=".5"/>
+          <!-- 口里的红：上颌与下颌之间露出来的一道 -->
+          <path d="M425 97C430 97 435 98 439 99.6C435 101.4 430 101.4 426 100.4C423.6 99.8 423.4 98.2 425 97Z" fill="#8A2A1E"/>
+          <!-- 上颌：从额头一路压到鼻尖，鼻尖略上翘 -->
+          <path d="M405 95C404 87 409 81 417 79C425 77 434 80 440 84C444 86 448 88 450 87C452 89 451 92 448 93C442 95 434 96 427 97C420 98 411 99 406 100C404 98 404 96 405 95Z" fill="#4E4A2E"/>
+          <!-- 下颌：张着，往下让开 -->
+          <path d="M405 98C413 98 422 99 429 101C435 103 438 106 436 109C430 110 422 108 415 105C410 103 406 101 405 98Z" fill="#403C24"/>
+          <!-- 牙：上颌下沿两点白，够读出来是张嘴 -->
+          <path d="M435.6 99.6l.8 1.8l.8 -1.6Z" fill="#F4E8D0" fill-opacity=".8"/>
+          <path d="M430.2 98.2l.8 1.6l.7 -1.4Z" fill="#F4E8D0" fill-opacity=".62"/>
+          <!-- 眉骨：一道暗压着，眼就凶了 -->
+          <path d="M417 86C421 83 428 83 432 85C427 86 421 87 417 86Z" fill="#3A3720"/>
+          <!-- 眼：琥珀一小点 -->
+          <path d="M422 87.4C424 85.8 428 85.8 429.4 87.4C427.6 89 424 89 422 87.4Z" fill="#D9B36C"/>
+          <path d="M424.6 87.4C425.4 86.6 427 86.6 427.8 87.4C427 88.2 425.4 88.2 424.6 87.4Z" fill="#2A2219"/>
+          <!-- 龙须：鼻尖一根短须往右卷 -->
+          <path d="M452 88C457 87 461 89 461 92C461 94 459 95 457 94" stroke="#B5764C" stroke-opacity=".45" stroke-width=".9" fill="none" stroke-linecap="round"/>
+          <!-- 腮鳍：下颌后面一小撮 -->
+          <path d="M409 100C405 101 402 104 402 107C405 106 408 106 411 106Z" fill="#5A5330"/>
+        </g>
+        </g>
+      </svg>
+    </div>
+
+    <div class="wrap hero-grid">
+      <div>
+        <div class="hero-status">
+          <i></i>
+          OPEN TO · 2027 保研 / 后端实习
+        </div>
+
+        <h1 class="hero-title">
+          <span class="line"><span>纸鸢<em class="grad">/ Paper Kite</em></span></span>
+          <span class="line"><span class="is-sub">软件工程 · 后端开发方向</span></span>
+        </h1>
+
+        <p class="hero-slogan">如风有信，如鸢而至</p>
+
+        <p class="hero-type" data-lines='["闽南师范大学 2026 级 · 软件工程",
+          "主攻 后端开发 &amp; 数据结构与算法",
+          "在写 微信小程序 / 校园项目 / 竞赛题解",
+          "目标：保研 · 把每一行代码写成作品"]'></p>
+
+        <p class="hero-desc">
+          我是<strong>纸鸢</strong>，刚入学的软件工程学生。相信<strong>作品比简历更有说服力</strong>，
+          所以这里放的是真正跑起来的东西：校园小程序、算法题解、课程项目。
+          目前专注 <strong>C/C++ 后端基础</strong>、<strong>算法训练</strong> 与 <strong>小程序工程化</strong>。
+        </p>
+
+        <div class="hero-cta">
+          <a class="btn is-solid" href="works.html">
+            看看作品
+            <svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M3 8h10M9 4l4 4-4 4"/></svg>
+          </a>
+          <a class="btn" href="about.html">关于我</a>
+          <a class="btn is-quiet" href="writing.html">技术笔记</a>
+        </div>
+
+        <div class="hero-meta">
+          <div>
+            <div class="m-num"><span data-count="6">6</span><em>+</em></div>
+            <div class="m-label">Projects</div>
+          </div>
+          <div>
+            <div class="m-num"><span data-count="4">4</span><em>项</em></div>
+            <div class="m-label">Competitions</div>
+          </div>
+          <div>
+            <div class="m-num"><span data-count="320">320</span><em>+</em></div>
+            <div class="m-label">Algo Solved</div>
+          </div>
+          <div>
+            <div class="m-num">2026</div>
+            <div class="m-label">Enrolled</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 便签卡：此刻在意的事 -->
+      <aside class="hero-note reveal" data-delay="200">
+        <span class="note-pin" aria-hidden="true"></span>
+        <p class="note-kicker">此刻在意的事</p>
+        <ul class="note-list">
+          <li><span>后端</span><b>C++ / Python / MySQL</b></li>
+          <li><span>算法</span><b>数据结构 · 每日一题</b></li>
+          <li><span>小程序</span><b>微信云开发 · 地图渲染</b></li>
+          <li><span>方向</span><b>2027 保研 · 后端工程师</b></li>
+        </ul>
+        <p class="note-sign">—— 纸鸢 · 2026 秋</p>
+      </aside>
+    </div>
+
+    <div class="hero-vertical" aria-hidden="true">如风有信 · 如鸢而至</div>
+  </section>
+
+  <!-- ================= 能力三栏 ================= -->
+  <section class="wrap section is-tight">
+    <div class="sec-head reveal">
+      <div class="eyebrow">WHAT I DO</div>
+      <h2 class="sec-title">三条主线，<em>一个方向</em></h2>
+      <p class="sec-sub">大一不是等风来，而是先把地基打穿。以下三块是我目前投入时间最多的地方。</p>
+    </div>
+
+    <div class="tri-grid">
+      <article class="card reveal" data-delay="0">
+        <div class="ico">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M4 7V5h16v2M12 5v14M9 19h6"/></svg>
+        </div>
+        <h3 class="card-title">后端开发</h3>
+        <p class="card-desc">
+          从 C++ 语法、内存模型到 Python 脚本与接口设计。正在系统补齐
+          数据结构、操作系统与数据库，目标能独立写出可维护的服务端逻辑。
+        </p>
+        <div class="tags">
+          <span class="tag">C / C++</span>
+          <span class="tag">Python</span>
+          <span class="tag">MySQL</span>
+        </div>
+      </article>
+
+      <article class="card reveal" data-delay="90">
+        <div class="ico">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M3 17l4-8 4 5 3-9 3 12"/><path d="M3 21h18"/></svg>
+        </div>
+        <h3 class="card-title">算法与竞赛</h3>
+        <p class="card-desc">
+          坚持每日一题，累计 300+ 题解笔记。重点在贪心、二分、DP 与图论基础，
+          用竞赛压住代码质量与思维密度。
+        </p>
+        <div class="tags">
+          <span class="tag">数据结构</span>
+          <span class="tag">DP</span>
+          <span class="tag is-cyan">蓝桥杯</span>
+        </div>
+      </article>
+
+      <article class="card reveal" data-delay="180">
+        <div class="ico">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M8 9h8M8 13h5"/></svg>
+        </div>
+        <h3 class="card-title">小程序工程</h3>
+        <p class="card-desc">
+          主导「漳师小绿行」校园绿色出行小程序，负责页面架构、云开发数据流
+          与地图路径展示，跑通过一次完整的从 0 到上线。
+        </p>
+        <div class="tags">
+          <span class="tag">微信小程序</span>
+          <span class="tag">云开发</span>
+          <span class="tag is-cyan">地图 API</span>
+        </div>
+      </article>
+    </div>
+  </section>
+
+  <!-- ================= 精选作品 ================= -->
+  <section class="wrap section">
+    <div class="sec-head reveal">
+      <div class="eyebrow">SELECTED WORKS</div>
+      <h2 class="sec-title">选几件<em>真跑起来</em>的东西</h2>
+      <p class="sec-sub">不是课程作业截图，是有用户、有 bug、有迭代记录的完整项目。</p>
+    </div>
+
+    <div class="work-grid">
+      <a class="card work-card reveal" href="works.html">
+        <div class="work-cover">
+          <span class="badge">MINI PROGRAM</span>
+          <span class="glyph">小绿行</span>
+        </div>
+        <div class="work-body">
+          <h3 class="card-title">漳师小绿行 · 校园绿色出行</h3>
+          <p class="card-desc">
+            面向校园的低碳出行小程序：共享单车点位、步行路线推荐、绿色积分榜。
+            我负责整体页面结构、云数据库设计与路径渲染逻辑。
+          </p>
+          <div class="tags">
+            <span class="tag">微信小程序</span>
+            <span class="tag">云开发</span>
+            <span class="tag">Canvas</span>
+          </div>
+        </div>
+      </a>
+
+      <a class="card work-card reveal" href="works.html" data-delay="90">
+        <div class="work-cover">
+          <span class="badge">ALGORITHM</span>
+          <span class="glyph">ALGO.320</span>
+        </div>
+        <div class="work-body">
+          <h3 class="card-title">算法题解库 · 320+ 题</h3>
+          <p class="card-desc">
+            个人 C++ 算法模板与题解仓库：分类索引、复杂度标注、易错点复盘，
+            按「题型 → 模板 → 变式」组织，作为长期复用的竞赛弹药库。
+          </p>
+          <div class="tags">
+            <span class="tag">C++</span>
+            <span class="tag">数据结构</span>
+            <span class="tag is-cyan">Markdown</span>
+          </div>
+        </div>
+      </a>
+    </div>
+
+    <div style="margin-top: 26px;">
+      <a class="btn is-quiet" href="works.html">
+        全部作品 <span style="opacity:.6">/ 06</span>
+        <svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 8h10M9 4l4 4-4 4"/></svg>
+      </a>
+    </div>
+  </section>
+
+  <!-- ================= 笔记预告 ================= -->
+  <section class="wrap section is-tight">
+    <div class="sec-head reveal">
+      <div class="eyebrow">WRITING</div>
+      <h2 class="sec-title">最近在<em>写什么</em></h2>
+      <p class="sec-sub">学习笔记、踩坑记录、算法复盘。写给未来的自己，也顺便帮到同路的你。</p>
+    </div>
+
+    <div class="post-list reveal">
+      <a class="post" href="writing.html">
+        <span class="p-date">2026 · 11</span>
+        <div>
+          <div class="p-title">从零跑通一个微信小程序云开发项目</div>
+          <div class="p-desc">环境、云函数、数据库权限，以及我踩过的 5 个坑。</div>
+        </div>
+        <span class="p-arrow">→</span>
+      </a>
+      <a class="post" href="writing.html">
+        <span class="p-date">2026 · 10</span>
+        <div>
+          <div class="p-title">C++ 指针与引用：一张图讲清它们的区别</div>
+          <div class="p-desc">给同班同学讲题时整理的笔记，附 8 道自测题。</div>
+        </div>
+        <span class="p-arrow">→</span>
+      </a>
+      <a class="post" href="writing.html">
+        <span class="p-date">2026 · 09</span>
+        <div>
+          <div class="p-title">我的第一份「保研规划表」长什么样</div>
+          <div class="p-desc">GPA、竞赛、科研、项目四条线的四年时间轴拆解。</div>
+        </div>
+        <span class="p-arrow">→</span>
+      </a>
+    </div>
+  </section>
+
+  <!-- ================= CTA ================= -->
+  <section class="wrap section is-tight">
+    <div class="card reveal" style="padding: 44px 40px; text-align: center;">
+      <div class="eyebrow" style="justify-content: center;">LET'S TALK</div>
+      <h2 class="sec-title" style="margin-bottom: 14px;">想聊聊项目、竞赛<br class="only-mobile" />或者保研？</h2>
+      <p class="sec-sub" style="margin: 0 auto 28px;">
+        随时欢迎交流。无论是技术问题、组队邀请，还是想一起做点东西。
+      </p>
+      <div style="display:flex; gap:12px; justify-content:center; flex-wrap:wrap;">
+        <a class="btn is-solid" data-placeholder="邮箱还没有替换成你自己的" href="mailto:your@email.com">发邮件给我</a>
+        <a class="btn" href="about.html">了解更多</a>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<!-- ================= 页脚 ================= -->
+<footer class="site-foot">
+  <div class="wrap">
+    <div class="foot-top">
+      <div>
+        <div class="foot-brand">纸鸢</div>
+        <p class="foot-tag">软件工程 / 后端开发 / 算法。把学到的东西做成能跑的作品。</p>
+      </div>
+      <div class="foot-links">
+        <div class="foot-col">
+          <h5>Navigate</h5>
+          <a href="index.html">Home</a>
+          <a href="about.html">About</a>
+          <a href="skills.html">Skills</a>
+          <a href="works.html">Works</a>
+          <a href="writing.html">Writing</a>
+        </div>
+        <div class="foot-col">
+          <h5>Contact</h5>
+          <a data-placeholder="邮箱还没有替换成你自己的" href="mailto:your@email.com">Email</a>
+          <a href="https://github.com/kiteinthelight/career-backend-evidence" target="_blank" rel="noopener">GitHub</a>
+          <a data-placeholder="微信号还没有填" href="#" target="_blank" rel="noopener">微信 / WeChat</a>
+        </div>
+      </div>
+    </div>
+    <div class="foot-bottom">
+      <span>© <span data-year>2026</span> 纸鸢 · ALL RIGHTS RESERVED</span>
+      <span>VANILLA HTML / CSS / JS · DEPLOYED ON GITHUB PAGES</span>
+    </div>
+  </div>
+  <!-- 页脚草地：三层草叶，滚动到页脚时依次长出来 -->
+  <div class="grass-field" aria-hidden="true">
+    <span class="grass-row is-far"><i></i></span>
+    <span class="grass-row is-mid"><i></i></span>
+    <span class="grass-row is-near"><i></i></span>
+  </div>
+</footer>
+
+<script src="assets/js/main.js"></script>
+<script src="assets/js/config.js"></script>
+<script src="assets/js/ai-debug.js"></script>
+</body>
+</html>

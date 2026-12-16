@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Docker 本地运行与日志查看：以及纯静态模式如何降级 · 纸鸢的笔记</title>
+<meta name="description" content="整理多阶段 Dockerfile、docker compose 挂载 data 与 logs 的方式；说明本机没有 Docker 时哪些步骤未实测，以及 GitHub Pages 纯静态模式下站点与 AI 面板如何降级。" />
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23FAF6ED'/%3E%3Cpath d='M16 7l7 6-7 12-7-12 7-6z' fill='none' stroke='%23C0894F' stroke-width='1.6' stroke-linejoin='round'/%3E%3Cpath d='M16 7v18M9 13h14' stroke='%23C0894F' stroke-width='1.1' opacity='.55'/%3E%3C/svg%3E" />
+<meta name="theme-color" content="#FAF6ED" />
+  <script>document.documentElement.classList.add("js");</script>
+<link rel="stylesheet" href="../assets/css/style.css" />
+</head>
+<body data-page="writing">
+
+<div class="ambient"></div>
+<div class="grid-lines"></div>
+<div class="cursor-glow" id="cursorGlow"></div>
+
+<header class="site-head">
+  <nav class="nav-inner">
+    <a class="brand" href="../index.html">
+      <i class="dot"></i>
+      <span>纸鸢</span>
+      <small>/ 2026</small>
+    </a>
+    <div class="nav-links">
+      <a href="../index.html" data-nav="home">HOME</a>
+      <a href="../about.html" data-nav="about">ABOUT</a>
+      <a href="../skills.html" data-nav="skills">SKILLS</a>
+      <a href="../works.html" data-nav="works">WORKS</a>
+      <a href="../writing.html" data-nav="writing">WRITING</a>
+    </div>
+    <div class="nav-actions">
+      <button class="nav-toggle" aria-label="打开菜单" aria-expanded="false"><span></span></button>
+    </div>
+  </nav>
+</header>
+
+<main class="page">
+
+  <article class="wrap" style="padding-top: 64px;">
+    <div class="crumbs">
+      <a href="../writing.html" style="color: var(--muted);">WRITING</a>
+      <span style="opacity:.4">/</span> <b>DEPLOY</b>
+    </div>
+
+    <p class="eyebrow">部署与降级</p>
+    <h1 class="sec-title" style="font-size: clamp(26px, 4vw, 40px); letter-spacing: -0.8px;">
+      Docker 本地运行与日志查看：以及纯静态模式如何降级
+    </h1>
+
+    <div class="article-meta">
+      <span>2026 · 12 · 12</span>
+      <span>约 7 min 阅读</span>
+      <span>Docker / 部署 / 日志</span>
+      <span style="color: var(--green);">已发布</span>
+    </div>
+
+    <div class="article">
+
+      <p>
+        这个项目有两种运行方式：直接 <code>npm start</code>，或者用 Docker 把 Node 服务、静态站点、SQLite 数据目录与日志目录一起跑起来。
+        先说明一个事实：<strong>我当前这台 Windows 机器没有安装 Docker</strong>，所以下面的 <code>docker build</code> 与
+        <code>docker compose up</code> 命令是准备好的可执行步骤，但容器构建与运行属于<strong>未实测</strong>项，
+        我不会写「构建成功」或编造容器截图。本机已实测的是 Node 本地启动与接口验收，记录在 <code>evidence/verification.md</code>。
+      </p>
+
+      <h2>一、本机已实测的运行方式</h2>
+      <pre><code>npm install
+npm start
+# 浏览器打开 http://localhost:3000
+# 健康检查
+curl http://localhost:3000/api/health</code></pre>
+      <p>
+        本机实测健康检查返回 HTTP 200，<code>db.status="ok"</code>、<code>driver="node:sqlite"</code>、works 与 posts 各 32 条；
+        因为本机 Ollama 未启动，<code>ollama.status="unreachable"</code>、<code>error_code="ECONNREFUSED"</code>，
+        所以整体 <code>status="degraded"</code>。这符合设计：AI 不可用不代表站点和数据库不可用。
+      </p>
+
+      <h2>二、多阶段 Dockerfile 怎么设计</h2>
+      <p>
+        目标镜像只带运行所需文件，不带测试脚本、截图缓存和本地 <code>.env</code>。依赖安装与运行分成两个阶段：
+      </p>
+      <pre><code>FROM node:22-bookworm-slim AS deps
+WORKDIR /app
+COPY package*.json ./
+RUN npm ci --omit=dev
+
+FROM node:22-bookworm-slim AS runtime
+ENV NODE_ENV=production PORT=3000 \
+    DB_PATH=/app/server/data/portfolio.sqlite \
+    LOG_DIR=/app/server/logs
+WORKDIR /app
+COPY --from=deps /app/node_modules ./node_modules
+COPY package*.json ./
+COPY server ./server
+COPY scripts ./scripts
+COPY assets ./assets
+COPY posts ./posts
+COPY evidence ./evidence
+COPY *.html ./
+RUN mkdir -p /app/server/data /app/server/logs \
+    &amp;&amp; chown -R node:node /app
+USER node
+EXPOSE 3000
+CMD ["node", "server/server.js"]</code></pre>
+      <p>
+        几个容易忽略的点：
+      </p>
+      <ul>
+        <li><strong>不要 COPY 整个项目：</strong>否则会把 <code>.env</code>、<code>node_modules</code>、本地 SQLite 文件和 <code>.workbuddy</code> 截图缓存一起打进镜像。仓库里的 <code>.dockerignore</code> 也排除了这些路径。</li>
+        <li><strong>数据与日志用卷挂载：</strong>容器重建后 SQLite 数据与 <code>app.log</code> 不应该丢。</li>
+        <li><strong>容器里的 Ollama 地址不是 127.0.0.1：</strong>容器内的 localhost 是容器自己；要访问宿主机 Ollama，用 <code>http://host.docker.internal:11434</code>（Linux 需要 <code>extra_hosts</code>）。</li>
+        <li><strong>Node 版本与 SQLite 驱动：</strong>当前 <code>package.json</code> 只依赖纯 JS 的 express 与 dotenv，数据库使用 Node 22 内置的 <code>node:sqlite</code>，所以镜像基础版本是 <code>node:22-bookworm-slim</code>。如果之后在镜像里安装 better-sqlite3，适配层会优先使用它，Node 20 镜像也可以运行；这一点需要在有 Docker 的环境验证。</li>
+
+      <h2>三、docker compose 与日志查看</h2>
+      <pre><code>docker compose up --build -d
+docker compose ps
+curl http://localhost:3000/api/health
+docker compose logs -f --tail=100
+# 容器内日志也挂载到了宿主机
+tail -f server/logs/app.log</code></pre>
+      <p>
+        <code>docker-compose.yml</code> 把 <code>./server/data</code> 挂到 <code>/app/server/data</code>，
+        <code>./server/logs</code> 挂到 <code>/app/server/logs</code>，并设置
+        <code>OLLAMA_HOST=http://host.docker.internal:11434</code>。
+        Windows 下如果挂载目录权限或换行符导致容器无法写日志，先看 <code>docker compose logs</code> 里的启动错误，
+        再检查宿主机目录是否存在、是否对容器用户可写。
+      </p>
+
+      <h2>四、没有后端 / 纯静态模式如何降级</h2>
+      <p>
+        这是整个改造的底线：后端是可选增强，不是静态站点的前置条件。具体分三种情况：
+      </p>
+      <table>
+        <thead>
+          <tr><th>场景</th><th>页面</th><th>AI 面板行为</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>直接打开 HTML / <code>file://</code></td>
+            <td>全部静态页面、CSS、图片、文章正常显示</td>
+            <td>跳过 <code>/api/ai/debug</code>，按原本地 Ollama 直连；截图功能受安全上下文限制，建议起静态服务</td>
+          </tr>
+          <tr>
+            <td><code>python -m http.server 5500</code></td>
+            <td>正常</td>
+            <td>先尝试同源 <code>/api/ai/debug</code>，得到 404/501 后显示「后端代理不可用」并回退直连本机 Ollama</td>
+          </tr>
+          <tr>
+            <td>GitHub Pages 纯静态托管</td>
+            <td>正常，链接都是相对路径，不依赖后端</td>
+            <td>同上；若要接独立后端，在 <code>assets/js/config.js</code> 填 <code>apiBase</code>，并把 Pages 域名加入后端 <code>ALLOWED_ORIGIN</code></td>
+          </tr>
+          <tr>
+            <td><code>npm start</code> 启动后端</td>
+            <td>由 Express 托管，仍可访问原页面</td>
+            <td>优先走同源 <code>/api/ai/debug</code>；Ollama 不可用时 5 秒内返回结构化降级并展示请求 ID</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <h2>五、未实测清单与下一步</h2>
+      <ul>
+        <li><code>docker build</code>、<code>docker compose up</code>、容器健康检查：<strong>未实测</strong>（本机没有 Docker），命令与排查顺序见 <code>evidence/deployment.md</code>。</li>
+        <li>Render / Railway / Fly.io 线上部署：<strong>未实测</strong>，需要真实账号与域名，文档只给步骤和要填的环境变量。</li>
+        <li>真实 Ollama 模型调用：<strong>未实测</strong>，原因同前，需要本机启动 Ollama 并拉取视觉模型。</li>
+      </ul>
+      <p>
+        我的原则是：没跑过的命令就标「未实测」，不拿本地 <code>npm start</code> 的结果冒充容器或线上部署结果。
+        等有 Docker 环境后，我会补上 <code>docker build</code> 输出、<code>docker compose ps</code> 截图和挂载后的日志文件截图。
+      </p>
+
+    </div>
+
+    <div class="article-foot">
+      <a class="btn is-quiet" href="../writing.html">← 返回笔记列表</a>
+      <span style="font-family: var(--mono); font-size: 11px; color: var(--muted);">
+        WRITTEN BY 纸鸢 · 转载请注明出处
+      </span>
+    </div>
+  </article>
+
+</main>
+
+<footer class="site-foot">
+  <div class="wrap">
+    <div class="foot-bottom" style="margin-top: 0; border-top: 0;">
+      <span>© <span data-year>2026</span> 纸鸢</span>
+      <span>VANILLA HTML / CSS / JS · GITHUB PAGES</span>
+    </div>
+  </div>
+  <!-- 页脚草地：三层草叶，滚动到页脚时依次长出来 -->
+  <div class="grass-field" aria-hidden="true">
+    <span class="grass-row is-far"><i></i></span>
+    <span class="grass-row is-mid"><i></i></span>
+    <span class="grass-row is-near"><i></i></span>
+  </div>
+</footer>
+
+<script src="../assets/js/main.js"></script>
+<script src="../assets/js/config.js"></script>
+<script src="../assets/js/ai-debug.js"></script>
+</body>
+</html>

@@ -1,0 +1,22 @@
+$ npm run verify:mysql
+
+> zhiyuan-portfolio@1.0.0 verify:mysql
+> node scripts/verify-mysql.js
+
+PASS GET /api/health 返回 200，db/redis 正常且 Ollama 可达 :: HTTP 200, status=ok, mysql=8.0.46, trips=240000, redis=ok, ollama=reachable models=qwen2.5:0.5b
+PASS GET /api/routes?limit=5 返回 5 条线路 :: HTTP 200, count=5, first=江滨校区环线
+PASS GET /api/trips 返回 20 条并按 depart_at 升序 :: HTTP 200, count=20, first=2026-12-20 06:30:00, last=2026-12-20 11:15:00, sorted=true
+PASS 重复请求命中 Redis 缓存（X-Cache: HIT） :: HTTP 200, X-Cache=HIT, meta.cache=hit, elapsed=2.3ms
+PASS nocache=1 强制回源（X-Cache: BYPASS） :: HTTP 200, X-Cache=BYPASS, meta.db_ms=1.27
+PASS GET /api/trips?limit=999 返回 400 VALIDATION_ERROR :: HTTP 400, code=VALIDATION_ERROR, message=参数 limit 必须是 1-50 的整数
+PASS GET /api/trips?route_id=abc 返回 400 :: HTTP 400, code=VALIDATION_ERROR
+PASS 未知 API 返回 JSON 404 :: HTTP 404, code=NOT_FOUND
+PASS POST /api/reservations 成功创建预约（事务 + 占座） :: HTTP 201, reservation_id=20021, trip_id=29041, seat_no=33, status=booked
+PASS 重复座位返回 409 SEAT_TAKEN 且服务不崩溃 :: HTTP 409, code=SEAT_TAKEN
+PASS 不存在的用户返回 404/409 结构化错误（外键约束生效） :: HTTP 409, code=SEAT_TAKEN
+PASS POST /api/assistant/tip 不存在的线路返回 404 ROUTE_NOT_FOUND :: HTTP 404, code=ROUTE_NOT_FOUND
+PASS POST /api/assistant/tip 真实调用本机 Ollama 并返回回答 :: HTTP 200, model=qwen2.5:0.5b, latency_ms=4265.8, answer="博文楼摆渡的早上第一节课是06:30出门。", next_trips=5
+PASS 异常请求后服务仍存活（/api/health 仍为 200） :: HTTP 200, status=ok
+[verify:mysql] wrote <LOCAL_WORKSPACE>\evidence\verification-mysql.md (14/14 passed)
+
+[exit 0]

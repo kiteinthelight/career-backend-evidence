@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8"><title>25-api-reservation</title>
+<style>
+* { box-sizing: border-box; }
+html, body { margin: 0; padding: 0; background: #eef2f7; }
+body { font-family: "Segoe UI", "Microsoft YaHei", "PingFang SC", sans-serif; color: #0f172a; }
+.page { width: 1500px; padding: 38px 40px 40px; }
+.tag { display: inline-block; font: 600 13px/1 "Segoe UI", "Microsoft YaHei", sans-serif; letter-spacing: .08em;
+       color: #0b5cad; background: #dbeafe; border: 1px solid #bfdbfe; padding: 8px 12px; border-radius: 999px; }
+.tag.red { color: #92400e; background: #fef3c7; border-color: #fde68a; }
+h1 { font-size: 30px; line-height: 1.25; margin: 14px 0 6px; letter-spacing: -.01em; }
+.sub { margin: 0 0 18px; font-size: 15.5px; line-height: 1.6; color: #475569; }
+.term { background: #0b1220; border: 1px solid #1e293b; border-radius: 14px; overflow: hidden;
+        box-shadow: 0 18px 40px rgba(15,23,42,.16); }
+.term-bar { display: flex; align-items: center; height: 44px; padding: 0 18px; background: #111c2e; border-bottom: 1px solid #1e293b; }
+.dots { display: flex; gap: 8px; margin-right: 14px; }
+.dots i { width: 12px; height: 12px; border-radius: 50%; display: block; }
+.dots i:nth-child(1) { background: #f87171; } .dots i:nth-child(2) { background: #fbbf24; } .dots i:nth-child(3) { background: #34d399; }
+.term-title { font: 14px "Cascadia Mono", Consolas, monospace; color: #94a3b8; }
+pre.term-body { margin: 0; padding: 22px 26px 26px; color: #dbe5f1; background: #0b1220;
+    font-family: "Cascadia Mono", Consolas, "Microsoft YaHei", monospace; font-size: 18px; line-height: 1.58;
+    white-space: pre-wrap; overflow-wrap: anywhere; }
+pre.term-body .ln { display: block; min-height: 1em; }
+.ln.cmd { color: #7ee787; font-weight: 700; }
+.ln.comment { color: #9fb3c8; font-style: italic; }
+.ln.pass { color: #56d364; }
+.ln.fail { color: #ff7b72; font-weight: 700; }
+.ln.ok { color: #56d364; }
+.ln.warn { color: #f0a35e; }
+.ln.hit { color: #67e8f9; font-weight: 700; }
+.ln.dim { color: #8fa3b8; }
+.ln.exitok { color: #3fb950; }
+.ln.exitbad { color: #ff7b72; }
+.footer { display: flex; justify-content: space-between; gap: 18px; margin-top: 14px; font-size: 13px; color: #64748b; }
+.extra { margin-top: 16px; background: #ffffff; border: 1px solid #dbe3ee; border-radius: 14px; padding: 20px 24px 22px; box-shadow: 0 8px 22px rgba(15,23,42,.06); }
+.extra h2 { margin: 0 0 12px; font-size: 17px; color: #0f172a; }
+.extra .note { font-size: 13px; color: #64748b; margin-top: 10px; }
+pre.light { margin: 0; padding: 16px 18px; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 10px;
+    font-family: "Cascadia Mono", Consolas, "Microsoft YaHei", monospace; font-size: 15.5px; line-height: 1.6; color: #1e293b;
+    white-space: pre-wrap; overflow-wrap: anywhere; }
+table.md { width: 100%; border-collapse: collapse; font-size: 14.5px; margin: 6px 0 12px; }
+table.md th, table.md td { border: 1px solid #dbe3ee; padding: 7px 10px; text-align: left; }
+table.md th { background: #f1f5f9; font-weight: 700; }
+table.md td.num, table.md th.num { text-align: right; font-variant-numeric: tabular-nums; }
+.extra h3 { margin: 14px 0 6px; font-size: 15.5px; color: #1e3a8a; }
+.extra p { margin: 6px 0; font-size: 14.5px; line-height: 1.65; color: #334155; }
+.extra code { background: #eff6ff; color: #1d4ed8; padding: 1px 5px; border-radius: 4px; font-family: Consolas, monospace; font-size: 13.5px; }
+</style></head>
+<body><div class="page">
+  <div class="tag">真实命令输出转录 · 2026-12-16 · 25-api-reservation</div>
+  <h1>POST /api/reservations 占座：201 成功 → 409 SEAT_TAKEN</h1>
+  <div class="sub">验收点：同一 user_id / trip_id / seat_no 重复提交，被事务内唯一约束拒绝并返回结构化错误</div>
+  <div class="term">
+    <div class="term-bar"><div class="dots"><i></i><i></i><i></i></div>
+      <div class="term-title">bash — zhanglv-portfolio / 25-api-reservation.txt</div></div>
+    <pre class="term-body"><span class="ln comment"># 前置检查：班次 29041 容量 45，seat 45 当前占用数</span><span class="ln cmd">$ docker exec -e MYSQL_PWD=zhanglv_pass zhanglv-mysql mysql -uzhanglv -D zhanglv --table -e "SELECT id,capacity,status FROM trips WHERE id=29041; SELECT COUNT(*) AS occupied_seat_45 FROM reservations WHERE trip_id=29041 AND seat_no=45;"</span><span class="ln dim">+-------+----------+-----------+</span><span class="ln dim">| id    | capacity | status    |</span><span class="ln dim">+-------+----------+-----------+</span><span class="ln dim">| 29041 |       45 | scheduled |</span><span class="ln dim">+-------+----------+-----------+</span><span class="ln dim">+------------------+</span><span class="ln dim">| occupied_seat_45 |</span><span class="ln dim">+------------------+</span><span class="ln dim">|                0 |</span><span class="ln dim">+------------------+</span><span class="ln">&#8203;</span><span class="ln comment"># 第 1 次 POST（预期 201 创建成功）</span><span class="ln cmd">$ curl -sS -i -X POST http://127.0.0.1:3001/api/reservations -H 'Content-Type: application/json' -d '{"user_id":3,"trip_id":29041,"seat_no":45}'</span><span class="ln ok">HTTP/1.1 201 Created</span><span class="ln">X-Request-Id: req_15aa2a68bf12</span><span class="ln">Access-Control-Allow-Origin: *</span><span class="ln">Access-Control-Allow-Headers: Content-Type, X-Request-Id</span><span class="ln">Access-Control-Allow-Methods: GET, POST, OPTIONS</span><span class="ln">Content-Type: application/json; charset=utf-8</span><span class="ln">Content-Length: 157</span><span class="ln">ETag: W/"9d-az2JciK3q/6/fDy4aVugobXIp/s"</span><span class="ln">Date: Tue, 15 Dec 2026 18:44:53 GMT</span><span class="ln">Connection: keep-alive</span><span class="ln">Keep-Alive: timeout=5</span><span class="ln">&#8203;</span><span class="ln">{"ok":true,"request_id":"req_15aa2a68bf12","data":{"id":20016,"user_id":3,"trip_id":29041,"seat_no":45,"status":"booked","created_at":"2026-12-16 02:44:53"}}</span><span class="ln comment"># 第 2 次 POST：同一 user_id / trip_id / seat_no 重复提交（预期 409 SEAT_TAKEN）</span><span class="ln cmd">$ curl -sS -i -X POST http://127.0.0.1:3001/api/reservations -H 'Content-Type: application/json' -d '{"user_id":3,"trip_id":29041,"seat_no":45}'</span><span class="ln warn">HTTP/1.1 409 Conflict</span><span class="ln">X-Request-Id: req_1f0cc475d966</span><span class="ln">Access-Control-Allow-Origin: *</span><span class="ln">Access-Control-Allow-Headers: Content-Type, X-Request-Id</span><span class="ln">Access-Control-Allow-Methods: GET, POST, OPTIONS</span><span class="ln">Content-Type: application/json; charset=utf-8</span><span class="ln">Content-Length: 156</span><span class="ln">ETag: W/"9c-y06MDLQcnCAdGqqSUJY3n4r8qUI"</span><span class="ln">Date: Tue, 15 Dec 2026 18:44:53 GMT</span><span class="ln">Connection: keep-alive</span><span class="ln">Keep-Alive: timeout=5</span><span class="ln">&#8203;</span><span class="ln">{"ok":false,"request_id":"req_1f0cc475d966","error":{"code":"SEAT_TAKEN","message":"班次 29041 的座位 45 已被占用","retryable":false,"details":{}}}</span><span class="ln exitok">[exit1=0 exit2=0]</span></pre>
+  </div>
+  <div class="footer"><span>原始文本：evidence/screenshots/raw/25-api-reservation.txt</span><span>截图文件：evidence/screenshots/25-api-reservation.png（未修改真实输出，仅做排版与换行）</span></div>
+  
+</div></body></html>

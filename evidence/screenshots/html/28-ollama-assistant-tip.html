@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8"><title>28-ollama-assistant-tip</title>
+<style>
+* { box-sizing: border-box; }
+html, body { margin: 0; padding: 0; background: #eef2f7; }
+body { font-family: "Segoe UI", "Microsoft YaHei", "PingFang SC", sans-serif; color: #0f172a; }
+.page { width: 1500px; padding: 38px 40px 40px; }
+.tag { display: inline-block; font: 600 13px/1 "Segoe UI", "Microsoft YaHei", sans-serif; letter-spacing: .08em;
+       color: #0b5cad; background: #dbeafe; border: 1px solid #bfdbfe; padding: 8px 12px; border-radius: 999px; }
+.tag.red { color: #92400e; background: #fef3c7; border-color: #fde68a; }
+h1 { font-size: 30px; line-height: 1.25; margin: 14px 0 6px; letter-spacing: -.01em; }
+.sub { margin: 0 0 18px; font-size: 15.5px; line-height: 1.6; color: #475569; }
+.term { background: #0b1220; border: 1px solid #1e293b; border-radius: 14px; overflow: hidden;
+        box-shadow: 0 18px 40px rgba(15,23,42,.16); }
+.term-bar { display: flex; align-items: center; height: 44px; padding: 0 18px; background: #111c2e; border-bottom: 1px solid #1e293b; }
+.dots { display: flex; gap: 8px; margin-right: 14px; }
+.dots i { width: 12px; height: 12px; border-radius: 50%; display: block; }
+.dots i:nth-child(1) { background: #f87171; } .dots i:nth-child(2) { background: #fbbf24; } .dots i:nth-child(3) { background: #34d399; }
+.term-title { font: 14px "Cascadia Mono", Consolas, monospace; color: #94a3b8; }
+pre.term-body { margin: 0; padding: 22px 26px 26px; color: #dbe5f1; background: #0b1220;
+    font-family: "Cascadia Mono", Consolas, "Microsoft YaHei", monospace; font-size: 18px; line-height: 1.58;
+    white-space: pre-wrap; overflow-wrap: anywhere; }
+pre.term-body .ln { display: block; min-height: 1em; }
+.ln.cmd { color: #7ee787; font-weight: 700; }
+.ln.comment { color: #9fb3c8; font-style: italic; }
+.ln.pass { color: #56d364; }
+.ln.fail { color: #ff7b72; font-weight: 700; }
+.ln.ok { color: #56d364; }
+.ln.warn { color: #f0a35e; }
+.ln.hit { color: #67e8f9; font-weight: 700; }
+.ln.dim { color: #8fa3b8; }
+.ln.exitok { color: #3fb950; }
+.ln.exitbad { color: #ff7b72; }
+.footer { display: flex; justify-content: space-between; gap: 18px; margin-top: 14px; font-size: 13px; color: #64748b; }
+.extra { margin-top: 16px; background: #ffffff; border: 1px solid #dbe3ee; border-radius: 14px; padding: 20px 24px 22px; box-shadow: 0 8px 22px rgba(15,23,42,.06); }
+.extra h2 { margin: 0 0 12px; font-size: 17px; color: #0f172a; }
+.extra .note { font-size: 13px; color: #64748b; margin-top: 10px; }
+pre.light { margin: 0; padding: 16px 18px; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 10px;
+    font-family: "Cascadia Mono", Consolas, "Microsoft YaHei", monospace; font-size: 15.5px; line-height: 1.6; color: #1e293b;
+    white-space: pre-wrap; overflow-wrap: anywhere; }
+table.md { width: 100%; border-collapse: collapse; font-size: 14.5px; margin: 6px 0 12px; }
+table.md th, table.md td { border: 1px solid #dbe3ee; padding: 7px 10px; text-align: left; }
+table.md th { background: #f1f5f9; font-weight: 700; }
+table.md td.num, table.md th.num { text-align: right; font-variant-numeric: tabular-nums; }
+.extra h3 { margin: 14px 0 6px; font-size: 15.5px; color: #1e3a8a; }
+.extra p { margin: 6px 0; font-size: 14.5px; line-height: 1.65; color: #334155; }
+.extra code { background: #eff6ff; color: #1d4ed8; padding: 1px 5px; border-radius: 4px; font-family: Consolas, monospace; font-size: 13.5px; }
+</style></head>
+<body><div class="page">
+  <div class="tag">真实命令输出转录 · 2026-12-16 · 28-ollama-assistant-tip</div>
+  <h1>Ollama 模型列表 + POST /api/assistant/tip 真实调用</h1>
+  <div class="sub">验收点：容器经 host.docker.internal:11434 调 qwen2.5:0.5b（/api/generate），返回 answer / latency_ms / next_trips</div>
+  <div class="term">
+    <div class="term-bar"><div class="dots"><i></i><i></i><i></i></div>
+      <div class="term-title">bash — zhanglv-portfolio / 28-ollama-assistant-tip.txt</div></div>
+    <pre class="term-body"><span class="ln cmd">$ "<LOCAL_USER>/AppData/Local/Programs/Ollama/ollama.exe" list</span><span class="ln">NAME            ID              SIZE      MODIFIED       </span><span class="ln">qwen2.5:0.5b    a8b0c5157701    397 MB    18 minutes ago    </span><span class="ln">&#8203;</span><span class="ln cmd">$ curl -sS -i -X POST http://127.0.0.1:3001/api/assistant/tip -H 'Content-Type: application/json' -d '{"route_id":7,"date":"2026-12-20","question":"我早上第一节课在博文楼，几点出门？"}'</span><span class="ln ok">HTTP/1.1 200 OK</span><span class="ln">X-Request-Id: req_860d9ae7526c</span><span class="ln">Access-Control-Allow-Origin: *</span><span class="ln">Access-Control-Allow-Headers: Content-Type, X-Request-Id</span><span class="ln">Access-Control-Allow-Methods: GET, POST, OPTIONS</span><span class="ln">Content-Type: application/json; charset=utf-8</span><span class="ln">Content-Length: 767</span><span class="ln">ETag: W/"2ff-cvCYWMv2TkrcGFjUn6rAp8sYKy0"</span><span class="ln">Date: Tue, 15 Dec 2026 18:45:24 GMT</span><span class="ln">Connection: keep-alive</span><span class="ln">Keep-Alive: timeout=5</span><span class="ln">&#8203;</span><span class="ln">{"ok":true,"request_id":"req_860d9ae7526c","model":"qwen2.5:0.5b","answer":"博文楼摆渡的出发时间是06:30。","latency_ms":4634.1,"context":{"route":{"id":7,"code":"S05","name":"东门—博文楼摆渡","origin":"东门候车点","destination":"博文楼","kind":"shuttle","distance_km":"1.40"},"date":"2026-12-20","next_trips":[{"id":29041,"depart_at":"2026-12-20 06:30:00","capacity":45,"status":"scheduled"},{"id":29042,"depart_at":"2026-12-20 06:45:00","capacity":45,"status":"scheduled"},{"id":29043,"depart_at":"2026-12-20 07:00:00","capacity":45,"status":"scheduled"},{"id":29044,"depart_at":"2026-12-20 07:15:00","capacity":45,"status":"cancelled"},{"id":29045,"depart_at":"2026-12-20 07:30:00","capacity":45,"status":"scheduled"}]},"fallback":null}</span><span class="ln exitok">[exit1=0 exit2=0]</span></pre>
+  </div>
+  <div class="footer"><span>原始文本：evidence/screenshots/raw/28-ollama-assistant-tip.txt</span><span>截图文件：evidence/screenshots/28-ollama-assistant-tip.png（未修改真实输出，仅做排版与换行）</span></div>
+  <div class="extra"><h2>同一响应体的格式化展示（python -m json.tool，未改动字段与数值）</h2><pre class="light">{
+  "ok": true,
+  "request_id": "req_860d9ae7526c",
+  "model": "qwen2.5:0.5b",
+  "answer": "博文楼摆渡的出发时间是06:30。",
+  "latency_ms": 4634.1,
+  "context": {
+    "route": {
+      "id": 7,
+      "code": "S05",
+      "name": "东门—博文楼摆渡",
+      "origin": "东门候车点",
+      "destination": "博文楼",
+      "kind": "shuttle",
+      "distance_km": "1.40"
+    },
+    "date": "2026-12-20",
+    "next_trips": [
+      {
+        "id": 29041,
+        "depart_at": "2026-12-20 06:30:00",
+        "capacity": 45,
+        "status": "scheduled"
+      },
+      {
+        "id": 29042,
+        "depart_at": "2026-12-20 06:45:00",
+        "capacity": 45,
+        "status": "scheduled"
+      },
+      {
+        "id": 29043,
+        "depart_at": "2026-12-20 07:00:00",
+        "capacity": 45,
+        "status": "scheduled"
+      },
+      {
+        "id": 29044,
+        "depart_at": "2026-12-20 07:15:00",
+        "capacity": 45,
+        "status": "cancelled"
+      },
+      {
+        "id": 29045,
+        "depart_at": "2026-12-20 07:30:00",
+        "capacity": 45,
+        "status": "scheduled"
+      }
+    ]
+  },
+  "fallback": null
+}</pre><div class="note">源文件：evidence/screenshots/raw/28-assistant-tip.pretty.json</div></div>
+</div></body></html>

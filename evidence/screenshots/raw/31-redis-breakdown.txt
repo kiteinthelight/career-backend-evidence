@@ -1,0 +1,70 @@
+
+> zhiyuan-portfolio@1.0.0 bench:redis
+> node scripts/bench-redis-breakdown.js
+
+[bench:redis] 启动临时 API：无保护（CACHE_COALESCE=0） -> http://127.0.0.1:3012
+[bench:redis] unprotected 第 1/5 轮：wall=880.1ms, DB查询=100, X-Cache={"MISS":100}, 中位=850.93ms, P95=862.41ms, TTL=60s, all_ok=true
+[bench:redis] unprotected 第 2/5 轮：wall=864.3ms, DB查询=100, X-Cache={"MISS":100}, 中位=838.6ms, P95=855.43ms, TTL=60s, all_ok=true
+[bench:redis] unprotected 第 3/5 轮：wall=864.9ms, DB查询=100, X-Cache={"MISS":100}, 中位=844.18ms, P95=855.78ms, TTL=60s, all_ok=true
+[bench:redis] unprotected 第 4/5 轮：wall=846.8ms, DB查询=100, X-Cache={"MISS":100}, 中位=824.02ms, P95=839ms, TTL=60s, all_ok=true
+[bench:redis] unprotected 第 5/5 轮：wall=855ms, DB查询=100, X-Cache={"MISS":100}, 中位=832.55ms, P95=847.23ms, TTL=60s, all_ok=true
+[bench:redis] 启动临时 API：单飞保护（CACHE_COALESCE=1） -> http://127.0.0.1:3013
+[bench:redis] coalesced 第 1/5 轮：wall=838ms, DB查询=1, X-Cache={"MISS":1,"COALESCED":99}, 中位=822.32ms, P95=826.66ms, TTL=60s, all_ok=true
+[bench:redis] coalesced 第 2/5 轮：wall=840.8ms, DB查询=1, X-Cache={"MISS":1,"COALESCED":99}, 中位=826.2ms, P95=830.76ms, TTL=60s, all_ok=true
+[bench:redis] coalesced 第 3/5 轮：wall=842.2ms, DB查询=1, X-Cache={"MISS":1,"COALESCED":99}, 中位=824.53ms, P95=833.89ms, TTL=60s, all_ok=true
+[bench:redis] coalesced 第 4/5 轮：wall=848.7ms, DB查询=1, X-Cache={"MISS":1,"COALESCED":99}, 中位=832.48ms, P95=839.59ms, TTL=60s, all_ok=true
+[bench:redis] coalesced 第 5/5 轮：wall=832.1ms, DB查询=1, X-Cache={"MISS":1,"COALESCED":99}, 中位=815.68ms, P95=821.47ms, TTL=60s, all_ok=true
+[bench:redis] wrote <LOCAL_WORKSPACE>\evidence\redis-breakdown.md
+{
+  "generated_at": "2026-12-15T19:01:26.406Z",
+  "concurrency": 100,
+  "rounds": 5,
+  "lock_hold_ms": 800,
+  "unprotected": {
+    "requests": 500,
+    "x_cache": {
+      "MISS": 500
+    },
+    "db_selects_total": 500,
+    "latency_ms": {
+      "n": 500,
+      "min": 811.81,
+      "median": 838.14,
+      "p95": 858.15,
+      "max": 862.98,
+      "mean": 838.11
+    }
+  },
+  "coalesced": {
+    "requests": 500,
+    "x_cache": {
+      "MISS": 5,
+      "COALESCED": 495
+    },
+    "db_selects_total": 5,
+    "latency_ms": {
+      "n": 500,
+      "min": 809.34,
+      "median": 824.25,
+      "p95": 835.76,
+      "max": 840.23,
+      "mean": 824.4
+    }
+  },
+  "comparison": {
+    "db_selects_reduction_pct": 99,
+    "median_latency_reduction_pct": 1.7,
+    "p95_latency_reduction_pct": 2.6
+  },
+  "checks": {
+    "all_http_200_and_20_rows": true,
+    "unique_request_ids": true,
+    "unprotected_all_miss": true,
+    "unprotected_db_queries_equal_requests": true,
+    "coalesced_one_leader_per_round": true,
+    "coalesced_followers_share": true,
+    "coalesced_db_queries_one_per_round": true,
+    "coalesced_no_hit_fallback": true
+  },
+  "pass": true
+}

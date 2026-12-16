@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8"><title>27-bench-mysql</title>
+<style>
+* { box-sizing: border-box; }
+html, body { margin: 0; padding: 0; background: #eef2f7; }
+body { font-family: "Segoe UI", "Microsoft YaHei", "PingFang SC", sans-serif; color: #0f172a; }
+.page { width: 1500px; padding: 38px 40px 40px; }
+.tag { display: inline-block; font: 600 13px/1 "Segoe UI", "Microsoft YaHei", sans-serif; letter-spacing: .08em;
+       color: #0b5cad; background: #dbeafe; border: 1px solid #bfdbfe; padding: 8px 12px; border-radius: 999px; }
+.tag.red { color: #92400e; background: #fef3c7; border-color: #fde68a; }
+h1 { font-size: 30px; line-height: 1.25; margin: 14px 0 6px; letter-spacing: -.01em; }
+.sub { margin: 0 0 18px; font-size: 15.5px; line-height: 1.6; color: #475569; }
+.term { background: #0b1220; border: 1px solid #1e293b; border-radius: 14px; overflow: hidden;
+        box-shadow: 0 18px 40px rgba(15,23,42,.16); }
+.term-bar { display: flex; align-items: center; height: 44px; padding: 0 18px; background: #111c2e; border-bottom: 1px solid #1e293b; }
+.dots { display: flex; gap: 8px; margin-right: 14px; }
+.dots i { width: 12px; height: 12px; border-radius: 50%; display: block; }
+.dots i:nth-child(1) { background: #f87171; } .dots i:nth-child(2) { background: #fbbf24; } .dots i:nth-child(3) { background: #34d399; }
+.term-title { font: 14px "Cascadia Mono", Consolas, monospace; color: #94a3b8; }
+pre.term-body { margin: 0; padding: 22px 26px 26px; color: #dbe5f1; background: #0b1220;
+    font-family: "Cascadia Mono", Consolas, "Microsoft YaHei", monospace; font-size: 18px; line-height: 1.58;
+    white-space: pre-wrap; overflow-wrap: anywhere; }
+pre.term-body .ln { display: block; min-height: 1em; }
+.ln.cmd { color: #7ee787; font-weight: 700; }
+.ln.comment { color: #9fb3c8; font-style: italic; }
+.ln.pass { color: #56d364; }
+.ln.fail { color: #ff7b72; font-weight: 700; }
+.ln.ok { color: #56d364; }
+.ln.warn { color: #f0a35e; }
+.ln.hit { color: #67e8f9; font-weight: 700; }
+.ln.dim { color: #8fa3b8; }
+.ln.exitok { color: #3fb950; }
+.ln.exitbad { color: #ff7b72; }
+.footer { display: flex; justify-content: space-between; gap: 18px; margin-top: 14px; font-size: 13px; color: #64748b; }
+.extra { margin-top: 16px; background: #ffffff; border: 1px solid #dbe3ee; border-radius: 14px; padding: 20px 24px 22px; box-shadow: 0 8px 22px rgba(15,23,42,.06); }
+.extra h2 { margin: 0 0 12px; font-size: 17px; color: #0f172a; }
+.extra .note { font-size: 13px; color: #64748b; margin-top: 10px; }
+pre.light { margin: 0; padding: 16px 18px; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 10px;
+    font-family: "Cascadia Mono", Consolas, "Microsoft YaHei", monospace; font-size: 15.5px; line-height: 1.6; color: #1e293b;
+    white-space: pre-wrap; overflow-wrap: anywhere; }
+table.md { width: 100%; border-collapse: collapse; font-size: 14.5px; margin: 6px 0 12px; }
+table.md th, table.md td { border: 1px solid #dbe3ee; padding: 7px 10px; text-align: left; }
+table.md th { background: #f1f5f9; font-weight: 700; }
+table.md td.num, table.md th.num { text-align: right; font-variant-numeric: tabular-nums; }
+.extra h3 { margin: 14px 0 6px; font-size: 15.5px; color: #1e3a8a; }
+.extra p { margin: 6px 0; font-size: 14.5px; line-height: 1.65; color: #334155; }
+.extra code { background: #eff6ff; color: #1d4ed8; padding: 1px 5px; border-radius: 4px; font-family: Consolas, monospace; font-size: 13.5px; }
+</style></head>
+<body><div class="page">
+  <div class="tag">真实命令输出转录 · 2026-12-16 · 27-bench-mysql</div>
+  <h1>npm run bench:mysql 优化闭环实测</h1>
+  <div class="sub">验收点：MySQL 复合索引 + Redis 缓存；全部数字由本次脚本实跑写入 evidence/mysql-redis-optimization.md</div>
+  <div class="term">
+    <div class="term-bar"><div class="dots"><i></i><i></i><i></i></div>
+      <div class="term-title">bash — zhanglv-portfolio / 27-bench-mysql.txt</div></div>
+    <pre class="term-body"><span class="ln cmd">$ npm run bench:mysql</span><span class="ln">&#8203;</span><span class="ln">&gt; zhiyuan-portfolio@1.0.0 bench:mysql</span><span class="ln">&gt; node scripts/bench-mysql-optimization.js</span><span class="ln">&#8203;</span><span class="ln">{</span><span class="ln">  "ok": true,</span><span class="ln">  "out": "<LOCAL_WORKSPACE>\\evidence\\mysql-redis-optimization.md",</span><span class="ln">  "sql_median_ms": {</span><span class="ln">    "before": 3.112,</span><span class="ln">    "after": 0.746</span><span class="ln">  },</span><span class="ln">  "http_median_ms": {</span><span class="ln">    "before_no_index": 4.766,</span><span class="ln">    "after_index_no_cache": 2.038,</span><span class="ln">    "redis_hit": 1.276</span><span class="ln">  },</span><span class="ln">  "cache": {</span><span class="ln">    "hits": 120,</span><span class="ln">    "misses": 0,</span><span class="ln">    "first_ms": 3.17,</span><span class="ln">    "first_cache": "MISS"</span><span class="ln">  },</span><span class="ln">  "errors": {</span><span class="ln">    "http_before": 0,</span><span class="ln">    "http_after": 0,</span><span class="ln">    "http_cache": 0</span><span class="ln">  }</span><span class="ln">}</span><span class="ln">&#8203;</span><span class="ln exitok">[exit 0]</span></pre>
+  </div>
+  <div class="footer"><span>原始文本：evidence/screenshots/raw/27-bench-mysql.txt</span><span>截图文件：evidence/screenshots/27-bench-mysql.png（未修改真实输出，仅做排版与换行）</span></div>
+  <div class="extra"><h2>对应 evidence/mysql-redis-optimization.md 第 4 节（本次 bench 脚本自动写入）</h2><h3>4.1 MySQL 直连查询耗时（ms，不含 HTTP 与 Node 开销）</h3>
+<table class="md"><tr><th>阶段</th><th>次数</th><th>最小</th><th>平均</th><th>中位</th><th>P95</th><th>最大</th></tr><tr><td>无复合索引（优化前）</td><td class="num">30</td><td class="num">2.852</td><td class="num">3.185</td><td class="num">3.112</td><td class="num">3.495</td><td class="num">4.562</td></tr><tr><td>有复合索引（优化后）</td><td class="num">30</td><td class="num">0.645</td><td class="num">0.796</td><td class="num">0.746</td><td class="num">1.1</td><td class="num">1.238</td></tr></table>
+<p>• 中位耗时 3.112 ms → 0.746 ms（下降 76.0%，约 4.17×）。</p>
+<p>• 返回行数：优化前 20 行，优化后 20 行（一致）。</p>
+<h3>4.2 HTTP 接口耗时（ms，<code>nocache=1</code>，真实走 API → MySQL）</h3>
+<table class="md"><tr><th>阶段</th><th>有效样本</th><th>最小</th><th>平均</th><th>中位</th><th>P95</th><th>最大</th><th>错误数</th></tr><tr><td>无复合索引（优化前）</td><td class="num">120</td><td class="num">4.073</td><td class="num">4.813</td><td class="num">4.766</td><td class="num">5.635</td><td class="num">6.324</td><td class="num">0</td></tr><tr><td>有复合索引（优化后，无缓存）</td><td class="num">120</td><td class="num">1.313</td><td class="num">2.087</td><td class="num">2.038</td><td class="num">2.847</td><td class="num">4.026</td><td class="num">0</td></tr><tr><td>有复合索引 + Redis 缓存命中</td><td class="num">120</td><td class="num">1.021</td><td class="num">1.369</td><td class="num">1.276</td><td class="num">1.971</td><td class="num">2.602</td><td class="num">0</td></tr></table>
+<p>• 仅加索引：HTTP 中位耗时 4.766 ms → 2.038 ms（下降 57.2%）。</p>
+<p>• 再加 Redis 缓存：HTTP 中位耗时 2.038 ms → 1.276 ms（再下降 37.4%）。</p>
+<p>• 缓存命中情况（清空 Redis 后先由 1 次请求回源）：首次回源 <code>X-Cache=MISS</code>，耗时 3.17 ms；随后 120 次请求中 HIT 120 次、MISS 0 次、其他 0 次。</p>
+<p>• 响应一致性：优化前/后 HTTP 返回体第一条记录为 <code>2026-12-20 06:30:00 / trip #29041</code>；三条路径均返回 20 行并按 <code>depart_at</code> 升序（脚本记录条数与首行用于抽样核对）。</p>
+<h3>4.3 原始样本（ms）</h3>
+<p>• SQL 无索引（前 30 个）：3.495, 4.562, 3.342, 3.309, 3.183, 3.066, 3.038, 3.175, 2.912, 2.967, 3.01, 2.975, 3.05, 3.112, 2.99, 2.896, 3.099, 2.852, 3.17, 3.136, 3.492, 3.236, 3.283, 3.388, 3.167, 3.228, 3.11, 3.108, 3.233, 2.952</p>
+<p>• SQL 有索引（前 30 个）：0.876, 0.75, 0.825, 0.7, 0.817, 0.709, 0.804, 0.781, 0.808, 0.717, 0.712, 0.724, 0.734, 1.1, 1.238, 0.767, 0.645, 0.651, 0.746, 1.041, 0.683, 0.687, 0.667, 0.914, 0.691, 0.646, 0.708, 1.071, 0.856, 0.822</p>
+<p>• HTTP 无索引（前 30 个）：6.324, 5.892, 5.635, 5.082, 5.782, 5.055, 4.845, 5.019, 4.56, 4.696, 4.799, 5.208, 5.037, 4.896, 4.688, 5.246, 5.131, 4.506, 4.661, 4.675, 4.852, 5.127, 4.938, 5.326, 4.511, 4.462, 4.3, 4.377, 4.399, 4.79</p>
+<p>• HTTP 有索引（前 30 个）：1.508, 1.589, 1.734, 1.985, 1.784, 1.889, 2.124, 1.6, 1.638, 1.357, 3.675, 1.981, 4.026, 2.038, 2.045, 1.552, 1.555, 2.371, 1.597, 1.519, 1.618, 2.523, 2.363, 1.992, 1.605, 1.905, 2.263, 1.698, 1.894, 2.005</p>
+<p>• HTTP Redis 命中（前 30 个）：1.845, 1.818, 1.903, 1.353, 1.474, 1.328, 1.431, 1.473, 1.294, 1.324, 2.097, 1.556, 1.202, 1.971, 2.501, 1.308, 1.187, 1.246, 1.773, 1.105, 1.459, 1.717, 1.276, 1.436, 1.764, 1.22, 1.241, 1.05, 1.286, 2.602</p></div>
+</div></body></html>

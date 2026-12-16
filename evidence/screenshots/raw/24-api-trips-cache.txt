@@ -1,0 +1,37 @@
+$ docker exec zhanglv-redis redis-cli --scan --pattern 'trips:7:2026-12-20:20'
+$ docker exec zhanglv-redis redis-cli DEL trips:7:2026-12-20:20
+0
+
+# 第 1 次请求（预期 X-Cache: MISS，同时回填 60 秒缓存）
+$ curl -sS -i 'http://127.0.0.1:3001/api/trips?route_id=7&date=2026-12-20&limit=20'
+HTTP/1.1 200 OK
+X-Request-Id: req_0a67586bcc44
+Access-Control-Allow-Origin: *
+Access-Control-Allow-Headers: Content-Type, X-Request-Id
+Access-Control-Allow-Methods: GET, POST, OPTIONS
+X-Cache: MISS
+Content-Type: application/json; charset=utf-8
+Content-Length: 2839
+ETag: W/"b17-iMXeeu68jP9NseGzmcfq6KDvsUU"
+Date: Tue, 15 Dec 2026 18:44:41 GMT
+Connection: keep-alive
+Keep-Alive: timeout=5
+
+{"ok":true,"request_id":"req_0a67586bcc44","data":[{"id":29041,"route_id":7,"route_name":"东门—博文楼摆渡","depart_at":"2026-12-20 06:30:00","capacity":45,"status":"scheduled"},{"id":29042,"route_id":7,"route_name":"东门—博文楼摆渡","depart_at":"2026-12-20 06:45:00","capacity":45,"status":"scheduled"},{"id":29043,"route_id":7,"route_name":"东门—博文楼摆渡","depart_at":"2026-12-20 07:00:00","capacity":45,"status":"scheduled"},{"id":29044,"route_id":7,"route_name":"东门—博文楼摆渡","depart_at":"2026-12-20 07:15:00","capacity":45,"status":"cancelled"},{"id":29045,"route_id":7,"route_name":"东门—博文楼摆渡","depart_at":"2026-12-20 07:30:00","capacity":45,"status":"scheduled"},{"id":29046,"route_id":7,"route_name":"东门—博文楼摆渡","depart_at":"2026-12-20 07:45:00","capacity":45,"status":"scheduled"},{"id":29047,"route_id":7,"route_name":"东门—博文楼摆渡","depart_at":"2026-12-20 08:00:00","capacity":45,"status":"scheduled"},{"id":29048,"route_id":7,"route_name":"东门—博文楼摆渡","depart_at":"2026-12-20 08:15:00","capacity":45,"status":"scheduled"},{"id":29049,"route_id":7,"route_name":"东门—博文楼摆渡","depart_at":"2026-12-20 08:30:00","capacity":45,"status":"scheduled"},{"id":29050,"route_id":7,"route_name":"东门—博文楼摆渡","depart_at":"2026-12-20 08:45:00","capacity":45,"status":"scheduled"},{"id":29051,"route_id":7,"route_name":"东门—博文楼摆渡","depart_at":"2026-12-20 09:00:00","capacity":45,"status":"scheduled"},{"id":29052,"route_id":7,"route_name":"东门—博文楼摆渡","depart_at":"2026-12-20 09:15:00","capacity":45,"status":"scheduled"},{"id":29053,"route_id":7,"route_name":"东门—博文楼摆渡","depart_at":"2026-12-20 09:30:00","capacity":45,"status":"scheduled"},{"id":29054,"route_id":7,"route_name":"东门—博文楼摆渡","depart_at":"2026-12-20 09:45:00","capacity":45,"status":"scheduled"},{"id":29055,"route_id":7,"route_name":"东门—博文楼摆渡","depart_at":"2026-12-20 10:00:00","capacity":45,"status":"scheduled"},{"id":29056,"route_id":7,"route_name":"东门—博文楼摆渡","depart_at":"2026-12-20 10:15:00","capacity":45,"status":"scheduled"},{"id":29057,"route_id":7,"route_name":"东门—博文楼摆渡","depart_at":"2026-12-20 10:30:00","capacity":45,"status":"scheduled"},{"id":29058,"route_id":7,"route_name":"东门—博文楼摆渡","depart_at":"2026-12-20 10:45:00","capacity":45,"status":"scheduled"},{"id":29059,"route_id":7,"route_name":"东门—博文楼摆渡","depart_at":"2026-12-20 11:00:00","capacity":45,"status":"full"},{"id":29060,"route_id":7,"route_name":"东门—博文楼摆渡","depart_at":"2026-12-20 11:15:00","capacity":45,"status":"scheduled"}],"meta":{"route_id":7,"date":"2026-12-20","limit":20,"count":20,"cache":"miss","db_ms":1.08}}
+# 第 2 次请求（预期 X-Cache: HIT）
+$ curl -sS -i 'http://127.0.0.1:3001/api/trips?route_id=7&date=2026-12-20&limit=20'
+HTTP/1.1 200 OK
+X-Request-Id: req_292bb1127e26
+Access-Control-Allow-Origin: *
+Access-Control-Allow-Headers: Content-Type, X-Request-Id
+Access-Control-Allow-Methods: GET, POST, OPTIONS
+X-Cache: HIT
+Content-Type: application/json; charset=utf-8
+Content-Length: 2874
+ETag: W/"b3a-g+O4IgNDQB+oy69Tb42DiytmEcM"
+Date: Tue, 15 Dec 2026 18:44:41 GMT
+Connection: keep-alive
+Keep-Alive: timeout=5
+
+{"ok":true,"request_id":"req_292bb1127e26","data":[{"id":29041,"route_id":7,"route_name":"东门—博文楼摆渡","depart_at":"2026-12-20 06:30:00","capacity":45,"status":"scheduled"},{"id":29042,"route_id":7,"route_name":"东门—博文楼摆渡","depart_at":"2026-12-20 06:45:00","capacity":45,"status":"scheduled"},{"id":29043,"route_id":7,"route_name":"东门—博文楼摆渡","depart_at":"2026-12-20 07:00:00","capacity":45,"status":"scheduled"},{"id":29044,"route_id":7,"route_name":"东门—博文楼摆渡","depart_at":"2026-12-20 07:15:00","capacity":45,"status":"cancelled"},{"id":29045,"route_id":7,"route_name":"东门—博文楼摆渡","depart_at":"2026-12-20 07:30:00","capacity":45,"status":"scheduled"},{"id":29046,"route_id":7,"route_name":"东门—博文楼摆渡","depart_at":"2026-12-20 07:45:00","capacity":45,"status":"scheduled"},{"id":29047,"route_id":7,"route_name":"东门—博文楼摆渡","depart_at":"2026-12-20 08:00:00","capacity":45,"status":"scheduled"},{"id":29048,"route_id":7,"route_name":"东门—博文楼摆渡","depart_at":"2026-12-20 08:15:00","capacity":45,"status":"scheduled"},{"id":29049,"route_id":7,"route_name":"东门—博文楼摆渡","depart_at":"2026-12-20 08:30:00","capacity":45,"status":"scheduled"},{"id":29050,"route_id":7,"route_name":"东门—博文楼摆渡","depart_at":"2026-12-20 08:45:00","capacity":45,"status":"scheduled"},{"id":29051,"route_id":7,"route_name":"东门—博文楼摆渡","depart_at":"2026-12-20 09:00:00","capacity":45,"status":"scheduled"},{"id":29052,"route_id":7,"route_name":"东门—博文楼摆渡","depart_at":"2026-12-20 09:15:00","capacity":45,"status":"scheduled"},{"id":29053,"route_id":7,"route_name":"东门—博文楼摆渡","depart_at":"2026-12-20 09:30:00","capacity":45,"status":"scheduled"},{"id":29054,"route_id":7,"route_name":"东门—博文楼摆渡","depart_at":"2026-12-20 09:45:00","capacity":45,"status":"scheduled"},{"id":29055,"route_id":7,"route_name":"东门—博文楼摆渡","depart_at":"2026-12-20 10:00:00","capacity":45,"status":"scheduled"},{"id":29056,"route_id":7,"route_name":"东门—博文楼摆渡","depart_at":"2026-12-20 10:15:00","capacity":45,"status":"scheduled"},{"id":29057,"route_id":7,"route_name":"东门—博文楼摆渡","depart_at":"2026-12-20 10:30:00","capacity":45,"status":"scheduled"},{"id":29058,"route_id":7,"route_name":"东门—博文楼摆渡","depart_at":"2026-12-20 10:45:00","capacity":45,"status":"scheduled"},{"id":29059,"route_id":7,"route_name":"东门—博文楼摆渡","depart_at":"2026-12-20 11:00:00","capacity":45,"status":"full"},{"id":29060,"route_id":7,"route_name":"东门—博文楼摆渡","depart_at":"2026-12-20 11:15:00","capacity":45,"status":"scheduled"}],"meta":{"route_id":7,"date":"2026-12-20","limit":20,"count":20,"cache":"hit","db_ms":1.08,"cache_key":"trips:7:2026-12-20:20"}}
+[exit1=0 exit2=0]

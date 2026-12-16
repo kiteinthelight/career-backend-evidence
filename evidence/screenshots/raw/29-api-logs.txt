@@ -1,0 +1,16 @@
+$ docker compose logs --tail=20 api
+zhanglv-api  | [mysql-api] listening on http://0.0.0.0:3001 (mysql=mysql:3306/zhanglv, redis_connected=true)
+
+$ docker exec zhanglv-api tail -n 10 /app/mysql-api/logs/app.log
+{"ts":"2026-12-15T18:45:13.622Z","level":"info","event":"request","request_id":"req_008959a40cf3","method":"GET","path":"/api/trips","status":200,"duration_ms":0.4}
+{"ts":"2026-12-15T18:45:13.623Z","level":"info","event":"request","request_id":"req_b6105be348f2","method":"GET","path":"/api/trips","status":200,"duration_ms":0.47}
+{"ts":"2026-12-15T18:45:13.625Z","level":"info","event":"request","request_id":"req_f8deb4d45573","method":"GET","path":"/api/trips","status":200,"duration_ms":0.73}
+{"ts":"2026-12-15T18:45:13.626Z","level":"info","event":"request","request_id":"req_a337d8f2d652","method":"GET","path":"/api/trips","status":200,"duration_ms":0.42}
+{"ts":"2026-12-15T18:45:13.627Z","level":"info","event":"request","request_id":"req_ce336fdf4ecc","method":"GET","path":"/api/trips","status":200,"duration_ms":0.4}
+{"ts":"2026-12-15T18:45:13.629Z","level":"info","event":"request","request_id":"req_079ee4925286","method":"GET","path":"/api/trips","status":200,"duration_ms":0.51}
+{"ts":"2026-12-15T18:45:19.418Z","level":"info","event":"request","request_id":"req_a9b0602f201c","method":"GET","path":"/api/health","status":200,"duration_ms":32.28}
+{"ts":"2026-12-15T18:45:24.232Z","level":"info","event":"assistant_tip","request_id":"req_860d9ae7526c","ok":true,"model":"qwen2.5:0.5b","latency_ms":4634.1}
+{"ts":"2026-12-15T18:45:24.232Z","level":"info","event":"request","request_id":"req_860d9ae7526c","method":"POST","path":"/api/assistant/tip","status":200,"duration_ms":4636.18}
+{"ts":"2026-12-15T18:45:29.547Z","level":"info","event":"request","request_id":"req_6dca19178c0b","method":"GET","path":"/api/health","status":200,"duration_ms":31.52}
+
+[exit1=0 exit2=0]

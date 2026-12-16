@@ -1,0 +1,321 @@
+
+         /\      Grafana   /‾‾/  
+    /\  /  \     |\  __   /  /   
+   /  \/    \    | |/ /  /   ‾‾\ 
+  /          \   |   (  |  (‾)  |
+ / __________ \  |_|\_\  \_____/ 
+
+
+     execution: local
+        script: <LOCAL_WORKSPACE>\scripts\k6\trips-breakdown.js
+        output: -
+
+     scenarios: (100.00%) 1 scenario, 50 max VUs, 1m40s max duration (incl. graceful stop):
+              * hot_key: 50 looping VUs for 1m30s (gracefulStop: 10s)
+
+
+running (0m01.0s), 50/50 VUs, 3201 complete and 0 interrupted iterations
+hot_key   [   1% ] 50 VUs  0m01.0s/1m30s
+
+running (0m02.0s), 50/50 VUs, 7825 complete and 0 interrupted iterations
+hot_key   [   2% ] 50 VUs  0m02.0s/1m30s
+
+running (0m03.0s), 50/50 VUs, 12558 complete and 0 interrupted iterations
+hot_key   [   3% ] 50 VUs  0m03.0s/1m30s
+
+running (0m04.0s), 50/50 VUs, 17346 complete and 0 interrupted iterations
+hot_key   [   4% ] 50 VUs  0m04.0s/1m30s
+
+running (0m05.0s), 50/50 VUs, 22214 complete and 0 interrupted iterations
+hot_key   [   6% ] 50 VUs  0m05.0s/1m30s
+
+running (0m06.0s), 50/50 VUs, 27024 complete and 0 interrupted iterations
+hot_key   [   7% ] 50 VUs  0m06.0s/1m30s
+
+running (0m07.0s), 50/50 VUs, 31948 complete and 0 interrupted iterations
+hot_key   [   8% ] 50 VUs  0m07.0s/1m30s
+
+running (0m08.0s), 50/50 VUs, 36798 complete and 0 interrupted iterations
+hot_key   [   9% ] 50 VUs  0m08.0s/1m30s
+
+running (0m09.0s), 50/50 VUs, 41631 complete and 0 interrupted iterations
+hot_key   [  10% ] 50 VUs  0m09.0s/1m30s
+
+running (0m10.0s), 50/50 VUs, 46464 complete and 0 interrupted iterations
+hot_key   [  11% ] 50 VUs  0m10.0s/1m30s
+
+running (0m11.0s), 50/50 VUs, 51326 complete and 0 interrupted iterations
+hot_key   [  12% ] 50 VUs  0m11.0s/1m30s
+
+running (0m12.0s), 50/50 VUs, 56262 complete and 0 interrupted iterations
+hot_key   [  13% ] 50 VUs  0m12.0s/1m30s
+
+running (0m13.0s), 50/50 VUs, 61050 complete and 0 interrupted iterations
+hot_key   [  14% ] 50 VUs  0m13.0s/1m30s
+
+running (0m14.0s), 50/50 VUs, 66051 complete and 0 interrupted iterations
+hot_key   [  16% ] 50 VUs  0m14.0s/1m30s
+
+running (0m15.0s), 50/50 VUs, 70947 complete and 0 interrupted iterations
+hot_key   [  17% ] 50 VUs  0m15.0s/1m30s
+
+running (0m16.0s), 50/50 VUs, 75847 complete and 0 interrupted iterations
+hot_key   [  18% ] 50 VUs  0m16.0s/1m30s
+
+running (0m17.0s), 50/50 VUs, 80773 complete and 0 interrupted iterations
+hot_key   [  19% ] 50 VUs  0m17.0s/1m30s
+
+running (0m18.0s), 50/50 VUs, 85658 complete and 0 interrupted iterations
+hot_key   [  20% ] 50 VUs  0m18.0s/1m30s
+
+running (0m19.0s), 50/50 VUs, 90546 complete and 0 interrupted iterations
+hot_key   [  21% ] 50 VUs  0m19.0s/1m30s
+
+running (0m20.0s), 50/50 VUs, 95544 complete and 0 interrupted iterations
+hot_key   [  22% ] 50 VUs  0m20.0s/1m30s
+
+running (0m21.0s), 50/50 VUs, 100441 complete and 0 interrupted iterations
+hot_key   [  23% ] 50 VUs  0m21.0s/1m30s
+
+running (0m22.0s), 50/50 VUs, 105418 complete and 0 interrupted iterations
+hot_key   [  24% ] 50 VUs  0m22.0s/1m30s
+
+running (0m23.0s), 50/50 VUs, 110405 complete and 0 interrupted iterations
+hot_key   [  26% ] 50 VUs  0m23.0s/1m30s
+
+running (0m24.0s), 50/50 VUs, 115155 complete and 0 interrupted iterations
+hot_key   [  27% ] 50 VUs  0m24.0s/1m30s
+
+running (0m25.0s), 50/50 VUs, 120021 complete and 0 interrupted iterations
+hot_key   [  28% ] 50 VUs  0m25.0s/1m30s
+
+running (0m26.0s), 50/50 VUs, 124934 complete and 0 interrupted iterations
+hot_key   [  29% ] 50 VUs  0m26.0s/1m30s
+
+running (0m27.0s), 50/50 VUs, 129896 complete and 0 interrupted iterations
+hot_key   [  30% ] 50 VUs  0m27.0s/1m30s
+
+running (0m28.0s), 50/50 VUs, 134718 complete and 0 interrupted iterations
+hot_key   [  31% ] 50 VUs  0m28.0s/1m30s
+
+running (0m29.0s), 50/50 VUs, 139686 complete and 0 interrupted iterations
+hot_key   [  32% ] 50 VUs  0m29.0s/1m30s
+
+running (0m30.0s), 50/50 VUs, 144732 complete and 0 interrupted iterations
+hot_key   [  33% ] 50 VUs  0m30.0s/1m30s
+
+running (0m31.0s), 50/50 VUs, 149548 complete and 0 interrupted iterations
+hot_key   [  34% ] 50 VUs  0m31.0s/1m30s
+
+running (0m32.0s), 50/50 VUs, 154413 complete and 0 interrupted iterations
+hot_key   [  36% ] 50 VUs  0m32.0s/1m30s
+
+running (0m33.0s), 50/50 VUs, 159353 complete and 0 interrupted iterations
+hot_key   [  37% ] 50 VUs  0m33.0s/1m30s
+
+running (0m34.0s), 50/50 VUs, 164189 complete and 0 interrupted iterations
+hot_key   [  38% ] 50 VUs  0m34.0s/1m30s
+
+running (0m35.0s), 50/50 VUs, 169095 complete and 0 interrupted iterations
+hot_key   [  39% ] 50 VUs  0m35.0s/1m30s
+
+running (0m36.0s), 50/50 VUs, 173916 complete and 0 interrupted iterations
+hot_key   [  40% ] 50 VUs  0m36.0s/1m30s
+
+running (0m37.0s), 50/50 VUs, 178817 complete and 0 interrupted iterations
+hot_key   [  41% ] 50 VUs  0m37.0s/1m30s
+
+running (0m38.0s), 50/50 VUs, 183733 complete and 0 interrupted iterations
+hot_key   [  42% ] 50 VUs  0m38.0s/1m30s
+
+running (0m39.0s), 50/50 VUs, 188739 complete and 0 interrupted iterations
+hot_key   [  43% ] 50 VUs  0m39.0s/1m30s
+
+running (0m40.0s), 50/50 VUs, 193655 complete and 0 interrupted iterations
+hot_key   [  44% ] 50 VUs  0m40.0s/1m30s
+
+running (0m41.0s), 50/50 VUs, 198379 complete and 0 interrupted iterations
+hot_key   [  46% ] 50 VUs  0m41.0s/1m30s
+
+running (0m42.0s), 50/50 VUs, 203156 complete and 0 interrupted iterations
+hot_key   [  47% ] 50 VUs  0m42.0s/1m30s
+
+running (0m43.0s), 50/50 VUs, 208044 complete and 0 interrupted iterations
+hot_key   [  48% ] 50 VUs  0m43.0s/1m30s
+
+running (0m44.0s), 50/50 VUs, 212938 complete and 0 interrupted iterations
+hot_key   [  49% ] 50 VUs  0m44.0s/1m30s
+
+running (0m45.0s), 50/50 VUs, 217883 complete and 0 interrupted iterations
+hot_key   [  50% ] 50 VUs  0m45.0s/1m30s
+
+running (0m46.0s), 50/50 VUs, 222706 complete and 0 interrupted iterations
+hot_key   [  51% ] 50 VUs  0m46.0s/1m30s
+
+running (0m47.0s), 50/50 VUs, 227607 complete and 0 interrupted iterations
+hot_key   [  52% ] 50 VUs  0m47.0s/1m30s
+
+running (0m48.0s), 50/50 VUs, 232613 complete and 0 interrupted iterations
+hot_key   [  53% ] 50 VUs  0m48.0s/1m30s
+
+running (0m49.0s), 50/50 VUs, 237533 complete and 0 interrupted iterations
+hot_key   [  54% ] 50 VUs  0m49.0s/1m30s
+
+running (0m50.0s), 50/50 VUs, 242497 complete and 0 interrupted iterations
+hot_key   [  56% ] 50 VUs  0m50.0s/1m30s
+
+running (0m51.0s), 50/50 VUs, 247411 complete and 0 interrupted iterations
+hot_key   [  57% ] 50 VUs  0m51.0s/1m30s
+
+running (0m52.0s), 50/50 VUs, 252357 complete and 0 interrupted iterations
+hot_key   [  58% ] 50 VUs  0m52.0s/1m30s
+
+running (0m53.0s), 50/50 VUs, 257169 complete and 0 interrupted iterations
+hot_key   [  59% ] 50 VUs  0m53.0s/1m30s
+
+running (0m54.0s), 50/50 VUs, 262063 complete and 0 interrupted iterations
+hot_key   [  60% ] 50 VUs  0m54.0s/1m30s
+
+running (0m55.0s), 50/50 VUs, 266975 complete and 0 interrupted iterations
+hot_key   [  61% ] 50 VUs  0m55.0s/1m30s
+
+running (0m56.0s), 50/50 VUs, 271914 complete and 0 interrupted iterations
+hot_key   [  62% ] 50 VUs  0m56.0s/1m30s
+
+running (0m57.0s), 50/50 VUs, 276987 complete and 0 interrupted iterations
+hot_key   [  63% ] 50 VUs  0m57.0s/1m30s
+
+running (0m58.0s), 50/50 VUs, 281937 complete and 0 interrupted iterations
+hot_key   [  64% ] 50 VUs  0m58.0s/1m30s
+
+running (0m59.0s), 50/50 VUs, 286737 complete and 0 interrupted iterations
+hot_key   [  66% ] 50 VUs  0m59.0s/1m30s
+
+running (1m00.0s), 50/50 VUs, 291701 complete and 0 interrupted iterations
+hot_key   [  67% ] 50 VUs  1m00.0s/1m30s
+
+running (1m01.0s), 50/50 VUs, 296511 complete and 0 interrupted iterations
+hot_key   [  68% ] 50 VUs  1m01.0s/1m30s
+
+running (1m02.0s), 50/50 VUs, 301411 complete and 0 interrupted iterations
+hot_key   [  69% ] 50 VUs  1m02.0s/1m30s
+
+running (1m03.0s), 50/50 VUs, 306345 complete and 0 interrupted iterations
+hot_key   [  70% ] 50 VUs  1m03.0s/1m30s
+
+running (1m04.0s), 50/50 VUs, 311223 complete and 0 interrupted iterations
+hot_key   [  71% ] 50 VUs  1m04.0s/1m30s
+
+running (1m05.0s), 50/50 VUs, 316210 complete and 0 interrupted iterations
+hot_key   [  72% ] 50 VUs  1m05.0s/1m30s
+
+running (1m06.0s), 50/50 VUs, 320987 complete and 0 interrupted iterations
+hot_key   [  73% ] 50 VUs  1m06.0s/1m30s
+
+running (1m07.0s), 50/50 VUs, 325954 complete and 0 interrupted iterations
+hot_key   [  74% ] 50 VUs  1m07.0s/1m30s
+
+running (1m08.0s), 50/50 VUs, 330909 complete and 0 interrupted iterations
+hot_key   [  76% ] 50 VUs  1m08.0s/1m30s
+
+running (1m09.0s), 50/50 VUs, 335856 complete and 0 interrupted iterations
+hot_key   [  77% ] 50 VUs  1m09.0s/1m30s
+
+running (1m10.0s), 50/50 VUs, 340709 complete and 0 interrupted iterations
+hot_key   [  78% ] 50 VUs  1m10.0s/1m30s
+
+running (1m11.0s), 50/50 VUs, 345537 complete and 0 interrupted iterations
+hot_key   [  79% ] 50 VUs  1m11.0s/1m30s
+
+running (1m12.0s), 50/50 VUs, 350429 complete and 0 interrupted iterations
+hot_key   [  80% ] 50 VUs  1m12.0s/1m30s
+
+running (1m13.0s), 50/50 VUs, 355319 complete and 0 interrupted iterations
+hot_key   [  81% ] 50 VUs  1m13.0s/1m30s
+
+running (1m14.0s), 50/50 VUs, 360079 complete and 0 interrupted iterations
+hot_key   [  82% ] 50 VUs  1m14.0s/1m30s
+
+running (1m15.0s), 50/50 VUs, 365109 complete and 0 interrupted iterations
+hot_key   [  83% ] 50 VUs  1m15.0s/1m30s
+
+running (1m16.0s), 50/50 VUs, 369991 complete and 0 interrupted iterations
+hot_key   [  84% ] 50 VUs  1m16.0s/1m30s
+
+running (1m17.0s), 50/50 VUs, 374966 complete and 0 interrupted iterations
+hot_key   [  86% ] 50 VUs  1m17.0s/1m30s
+
+running (1m18.0s), 50/50 VUs, 379892 complete and 0 interrupted iterations
+hot_key   [  87% ] 50 VUs  1m18.0s/1m30s
+
+running (1m19.0s), 50/50 VUs, 384680 complete and 0 interrupted iterations
+hot_key   [  88% ] 50 VUs  1m19.0s/1m30s
+
+running (1m20.0s), 50/50 VUs, 389459 complete and 0 interrupted iterations
+hot_key   [  89% ] 50 VUs  1m20.0s/1m30s
+
+running (1m21.0s), 50/50 VUs, 393980 complete and 0 interrupted iterations
+hot_key   [  90% ] 50 VUs  1m21.0s/1m30s
+
+running (1m22.0s), 50/50 VUs, 398524 complete and 0 interrupted iterations
+hot_key   [  91% ] 50 VUs  1m22.0s/1m30s
+
+running (1m23.0s), 50/50 VUs, 402889 complete and 0 interrupted iterations
+hot_key   [  92% ] 50 VUs  1m23.0s/1m30s
+
+running (1m24.0s), 50/50 VUs, 407396 complete and 0 interrupted iterations
+hot_key   [  93% ] 50 VUs  1m24.0s/1m30s
+
+running (1m25.0s), 50/50 VUs, 411772 complete and 0 interrupted iterations
+hot_key   [  94% ] 50 VUs  1m25.0s/1m30s
+
+running (1m26.0s), 50/50 VUs, 416113 complete and 0 interrupted iterations
+hot_key   [  96% ] 50 VUs  1m26.0s/1m30s
+
+running (1m27.0s), 50/50 VUs, 420586 complete and 0 interrupted iterations
+hot_key   [  97% ] 50 VUs  1m27.0s/1m30s
+
+running (1m28.0s), 50/50 VUs, 425004 complete and 0 interrupted iterations
+hot_key   [  98% ] 50 VUs  1m28.0s/1m30s
+
+running (1m29.0s), 50/50 VUs, 429430 complete and 0 interrupted iterations
+hot_key   [  99% ] 50 VUs  1m29.0s/1m30s
+
+running (1m30.0s), 50/50 VUs, 434372 complete and 0 interrupted iterations
+hot_key   [ 100% ] 50 VUs  1m30.0s/1m30s
+
+
+  █ TOTAL RESULTS 
+
+    checks_total.......: 434475  4826.998496/s
+    checks_succeeded...: 100.00% 434475 out of 434475
+    checks_failed......: 0.00%   0 out of 434475
+
+    ✓ HTTP 200 且 20 条班次
+
+    CUSTOM
+    trips_ok.......................: 100.00% 434475 out of 434475
+    x_cache_hit....................: 432975  4810.333561/s
+    x_cache_miss...................: 1500    16.664935/s
+
+    HTTP
+    http_req_duration..............: avg=10.24ms min=2.6ms med=9.85ms max=63.28ms p(90)=11.73ms p(95)=12.38ms p(99)=15.05ms
+      { expected_response:true }...: avg=10.24ms min=2.6ms med=9.85ms max=63.28ms p(90)=11.73ms p(95)=12.38ms p(99)=15.05ms
+    http_req_failed................: 0.00%   0 out of 434475
+    http_reqs......................: 434475  4826.998496/s
+
+    EXECUTION
+    iteration_duration.............: avg=10.35ms min=2.6ms med=9.96ms max=72.25ms p(90)=11.83ms p(95)=12.49ms p(99)=15.13ms
+    iterations.....................: 434475  4826.998496/s
+    vus............................: 50      min=50               max=50
+    vus_max........................: 50      min=50               max=50
+
+    NETWORK
+    data_received..................: 1.4 GB  16 MB/s
+    data_sent......................: 50 MB   555 kB/s
+
+
+
+
+running (1m30.0s), 00/50 VUs, 434475 complete and 0 interrupted iterations
+hot_key ✓ [ 100% ] 50 VUs  1m30s

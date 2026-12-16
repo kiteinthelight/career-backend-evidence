@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>SQLite 索引前后实测：10000 条 works 的 LIKE + 排序对比 · 纸鸢的笔记</title>
+<meta name="description" content="在 10000 条合成 works 数据上实测 SQLite 无索引与 created_at 索引的差异：中位耗时 1.142ms 降到 0.119ms，同时解释 LIKE '%Node%' 仍然无法走索引过滤的原因。" />
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23FAF6ED'/%3E%3Cpath d='M16 7l7 6-7 12-7-12 7-6z' fill='none' stroke='%23C0894F' stroke-width='1.6' stroke-linejoin='round'/%3E%3Cpath d='M16 7v18M9 13h14' stroke='%23C0894F' stroke-width='1.1' opacity='.55'/%3E%3C/svg%3E" />
+<meta name="theme-color" content="#FAF6ED" />
+  <script>document.documentElement.classList.add("js");</script>
+<link rel="stylesheet" href="../assets/css/style.css" />
+</head>
+<body data-page="writing">
+
+<div class="ambient"></div>
+<div class="grid-lines"></div>
+<div class="cursor-glow" id="cursorGlow"></div>
+
+<header class="site-head">
+  <nav class="nav-inner">
+    <a class="brand" href="../index.html">
+      <i class="dot"></i>
+      <span>纸鸢</span>
+      <small>/ 2026</small>
+    </a>
+    <div class="nav-links">
+      <a href="../index.html" data-nav="home">HOME</a>
+      <a href="../about.html" data-nav="about">ABOUT</a>
+      <a href="../skills.html" data-nav="skills">SKILLS</a>
+      <a href="../works.html" data-nav="works">WORKS</a>
+      <a href="../writing.html" data-nav="writing">WRITING</a>
+    </div>
+    <div class="nav-actions">
+      <button class="nav-toggle" aria-label="打开菜单" aria-expanded="false"><span></span></button>
+    </div>
+  </nav>
+</header>
+
+<main class="page">
+
+  <article class="wrap" style="padding-top: 64px;">
+    <div class="crumbs">
+      <a href="../writing.html" style="color: var(--muted);">WRITING</a>
+      <span style="opacity:.4">/</span> <b>SQLITE</b>
+    </div>
+
+    <p class="eyebrow">数据库实测</p>
+    <h1 class="sec-title" style="font-size: clamp(26px, 4vw, 40px); letter-spacing: -0.8px;">
+      SQLite 索引前后实测：10000 条 works 的 LIKE + 排序对比
+    </h1>
+
+    <div class="article-meta">
+      <span>2026 · 12 · 13</span>
+      <span>约 7 min 阅读</span>
+      <span>SQLite / 索引 / 压测</span>
+      <span style="color: var(--green);">已发布</span>
+    </div>
+
+    <div class="article">
+
+      <p>
+        作品接口里有一条很常见的查询：按技术栈筛选作品，再按创建时间倒序，取前 20 条。
+        直觉上「给 <code>tech_stack</code> 加索引就会快」，但我实际写出来才发现，
+        真正起作用的索引和想的不太一样。
+      </p>
+      <p>
+        下面所有数字都来自仓库里的 <code>scripts/bench-query.js</code>，在本机 Windows、Node v22.23.4、
+        SQLite 3.53.4 上跑出，原始记录在 <code>evidence/bench-query.md</code>。
+      </p>
+
+      <h2>一、测试数据与查询</h2>
+      <p>
+        <code>npm run init-test-data</code> 生成 10000 条合成 works、2000 条合成 posts；
+        所有数据都标记为压测合成数据，不是真实项目。测试时先不建任何业务索引，跑完再建索引跑同一组 SQL：
+      </p>
+      <pre><code>SELECT id, title, summary, tech_stack, created_at
+FROM works
+WHERE tech_stack LIKE '%Node%'
+ORDER BY created_at DESC, id DESC
+LIMIT 20;
+
+CREATE INDEX idx_works_created_at ON works (created_at);</code></pre>
+      <p>
+        每项先预热 3 次，再正式执行 30 次，每次取回完整 20 行，统计最小、平均、中位、P95 与最大耗时。
+      </p>
+
+      <h2>二、实测结果</h2>
+      <p><strong>works（10000 行，筛选 + 排序 + LIMIT 20）：</strong></p>
+      <table>
+        <thead>
+          <tr><th>阶段</th><th>最小</th><th>平均</th><th>中位</th><th>P95</th><th>最大</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>无索引</td><td>1.027 ms</td><td>1.149 ms</td><td><strong>1.142 ms</strong></td><td>1.488 ms</td><td>1.603 ms</td></tr>
+          <tr><td>有索引</td><td>0.116 ms</td><td>0.121 ms</td><td><strong>0.119 ms</strong></td><td>0.132 ms</td><td>0.180 ms</td></tr>
+        </tbody>
+      </table>
+      <p>
+        中位耗时从 1.142 ms 降到 0.119 ms，下降 89.6%，约 9.6 倍速度比；前后返回的主键顺序一致。
+        两个索引（works + posts）合计创建耗时 20.17 ms。
+      </p>
+
+      <p><strong>posts（2000 行，标签筛选 + 发布时间排序）：</strong>同样是 <code>LIKE '%后端%' ORDER BY published_at DESC LIMIT 20</code>，中位耗时从 0.320 ms 降到 0.131 ms，下降 59.1%，约 2.44 倍。</p>
+
+      <h2>三、为什么快：看执行计划</h2>
+      <p>无索引时：</p>
+      <pre><code>SCAN works
+USE TEMP B-TREE FOR ORDER BY</code></pre>
+      <p>有索引时：</p>
+      <pre><code>SCAN works USING INDEX idx_works_created_at</code></pre>
+      <p>
+        关键在第二行消失了。无索引时 SQLite 要把所有匹配行扫出来，再放进临时 B 树排序；
+        有了 <code>created_at</code> 索引后，它可以沿着索引从新到旧扫描，一边扫描一边用 LIKE 过滤，
+        凑够 20 行就停，不需要临时排序。
+      </p>
+      <blockquote>
+        <p>
+          注意：<code>LIKE '%Node%'</code> 以通配符开头，B-tree 索引<strong>不能</strong>直接定位匹配行。
+          有索引的执行计划仍然是 <code>SCAN</code>，只是扫描顺序变成了按时间倒序，并且能提前终止。
+          如果查询没有 <code>ORDER BY ... LIMIT</code>，这个索引帮不上忙。
+        </p>
+      </blockquote>
+
+      <h2>四、做一个反向对照</h2>
+      <p>
+        我额外测了 <code>SELECT COUNT(*) FROM works WHERE tech_stack LIKE '%Node%'</code>：
+        无索引中位 0.883 ms，有索引 0.904 ms，变化约 +2.4%（在噪声范围内）。
+        因为 COUNT 必须统计所有匹配行，不能提前停止，索引也没有改变 LIKE 的过滤方式。
+        这个对照能说明：上面的提升不是「机器变快了」，而是执行计划真的变了。
+      </p>
+
+      <h2>五、边界与下一步</h2>
+      <ul>
+        <li>这是单进程、本机文件、同步 SQLite、10000 行的微基准，不能外推成生产高并发或百万行结论。</li>
+        <li>数据量继续增大、筛选条件变复杂后，可考虑把技术栈拆成 <code>work_tags</code> 关联表，用等值索引过滤，再按时间排序。</li>
+        <li>每次加索引都应该用 <code>EXPLAIN QUERY PLAN</code> 验证是否命中，而不是只看「建了索引」。</li>
+        <li>完整原始每次耗时、SQL、执行计划与复现命令在 <code>evidence/bench-query.md</code>；重新生成只需 <code>npm run bench:query</code>。</li>
+      </ul>
+
+    </div>
+
+    <div class="article-foot">
+      <a class="btn is-quiet" href="../writing.html">← 返回笔记列表</a>
+      <span style="font-family: var(--mono); font-size: 11px; color: var(--muted);">
+        WRITTEN BY 纸鸢 · 转载请注明出处
+      </span>
+    </div>
+  </article>
+
+</main>
+
+<footer class="site-foot">
+  <div class="wrap">
+    <div class="foot-bottom" style="margin-top: 0; border-top: 0;">
+      <span>© <span data-year>2026</span> 纸鸢</span>
+      <span>VANILLA HTML / CSS / JS · GITHUB PAGES</span>
+    </div>
+  </div>
+  <!-- 页脚草地：三层草叶，滚动到页脚时依次长出来 -->
+  <div class="grass-field" aria-hidden="true">
+    <span class="grass-row is-far"><i></i></span>
+    <span class="grass-row is-mid"><i></i></span>
+    <span class="grass-row is-near"><i></i></span>
+  </div>
+</footer>
+
+<script src="../assets/js/main.js"></script>
+<script src="../assets/js/config.js"></script>
+<script src="../assets/js/ai-debug.js"></script>
+</body>
+</html>

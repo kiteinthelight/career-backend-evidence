@@ -1,0 +1,52 @@
+{
+  "ok": true,
+  "request_id": "req_860d9ae7526c",
+  "model": "qwen2.5:0.5b",
+  "answer": "博文楼摆渡的出发时间是06:30。",
+  "latency_ms": 4634.1,
+  "context": {
+    "route": {
+      "id": 7,
+      "code": "S05",
+      "name": "东门—博文楼摆渡",
+      "origin": "东门候车点",
+      "destination": "博文楼",
+      "kind": "shuttle",
+      "distance_km": "1.40"
+    },
+    "date": "2026-12-20",
+    "next_trips": [
+      {
+        "id": 29041,
+        "depart_at": "2026-12-20 06:30:00",
+        "capacity": 45,
+        "status": "scheduled"
+      },
+      {
+        "id": 29042,
+        "depart_at": "2026-12-20 06:45:00",
+        "capacity": 45,
+        "status": "scheduled"
+      },
+      {
+        "id": 29043,
+        "depart_at": "2026-12-20 07:00:00",
+        "capacity": 45,
+        "status": "scheduled"
+      },
+      {
+        "id": 29044,
+        "depart_at": "2026-12-20 07:15:00",
+        "capacity": 45,
+        "status": "cancelled"
+      },
+      {
+        "id": 29045,
+        "depart_at": "2026-12-20 07:30:00",
+        "capacity": 45,
+        "status": "scheduled"
+      }
+    ]
+  },
+  "fallback": null
+}

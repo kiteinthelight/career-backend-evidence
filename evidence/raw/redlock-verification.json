@@ -1,0 +1,487 @@
+{
+  "generated_at": "2026-12-16T04:48:00.669Z",
+  "concurrency": 10,
+  "hold_ms": 800,
+  "nodes": [
+    {
+      "name": "node1",
+      "port": 6393,
+      "role": "master"
+    },
+    {
+      "name": "node2",
+      "port": 6394,
+      "role": "master"
+    },
+    {
+      "name": "node3",
+      "port": 6395,
+      "role": "master"
+    }
+  ],
+  "quorum": 2,
+  "scenarios": {
+    "all_three": {
+      "wall_ms": 926,
+      "summary": {
+        "total": 10,
+        "http_200": 10,
+        "rows_expected": 10,
+        "unique_request_ids": 10,
+        "x_cache": {
+          "HIT": 0,
+          "MISS": 1,
+          "LOCK_WAIT": 9,
+          "COALESCED": 0,
+          "BYPASS": 0,
+          "OTHER": 0
+        },
+        "singleflight": {
+          "redis_lock": 10
+        },
+        "latency_ms": {
+          "n": 10,
+          "min": 815,
+          "median": 842,
+          "p95": 857,
+          "max": 857,
+          "mean": 836.2
+        },
+        "errors": 0,
+        "error_codes": []
+      },
+      "db_trips_queries": 1,
+      "log_event_deltas": {
+        "cache_lock_unavailable": 0,
+        "cache_lock_timeout": 0,
+        "redlock_node_error": 0,
+        "cache_fill_failed": 0
+      },
+      "responses": [
+        {
+          "status": 200,
+          "x_cache": "MISS",
+          "meta_cache": "miss",
+          "singleflight": "redis_lock",
+          "rows": 20,
+          "request_id": "req_d3adaa1ffeb9",
+          "error_code": null,
+          "ms": 816
+        },
+        {
+          "status": 200,
+          "x_cache": "LOCK_WAIT",
+          "meta_cache": "lock_wait",
+          "singleflight": "redis_lock",
+          "rows": 20,
+          "request_id": "req_833ce3d9a5dd",
+          "error_code": null,
+          "ms": 843
+        },
+        {
+          "status": 200,
+          "x_cache": "LOCK_WAIT",
+          "meta_cache": "lock_wait",
+          "singleflight": "redis_lock",
+          "rows": 20,
+          "request_id": "req_452f3c761588",
+          "error_code": null,
+          "ms": 844
+        },
+        {
+          "status": 200,
+          "x_cache": "LOCK_WAIT",
+          "meta_cache": "lock_wait",
+          "singleflight": "redis_lock",
+          "rows": 20,
+          "request_id": "req_0fa561e7ecb1",
+          "error_code": null,
+          "ms": 815
+        },
+        {
+          "status": 200,
+          "x_cache": "LOCK_WAIT",
+          "meta_cache": "lock_wait",
+          "singleflight": "redis_lock",
+          "rows": 20,
+          "request_id": "req_b1427daf6b01",
+          "error_code": null,
+          "ms": 844
+        },
+        {
+          "status": 200,
+          "x_cache": "LOCK_WAIT",
+          "meta_cache": "lock_wait",
+          "singleflight": "redis_lock",
+          "rows": 20,
+          "request_id": "req_bba37cf32ea2",
+          "error_code": null,
+          "ms": 816
+        },
+        {
+          "status": 200,
+          "x_cache": "LOCK_WAIT",
+          "meta_cache": "lock_wait",
+          "singleflight": "redis_lock",
+          "rows": 20,
+          "request_id": "req_cad2aaf65891",
+          "error_code": null,
+          "ms": 843
+        },
+        {
+          "status": 200,
+          "x_cache": "LOCK_WAIT",
+          "meta_cache": "lock_wait",
+          "singleflight": "redis_lock",
+          "rows": 20,
+          "request_id": "req_375992dade59",
+          "error_code": null,
+          "ms": 857
+        },
+        {
+          "status": 200,
+          "x_cache": "LOCK_WAIT",
+          "meta_cache": "lock_wait",
+          "singleflight": "redis_lock",
+          "rows": 20,
+          "request_id": "req_bed96f967df8",
+          "error_code": null,
+          "ms": 842
+        },
+        {
+          "status": 200,
+          "x_cache": "LOCK_WAIT",
+          "meta_cache": "lock_wait",
+          "singleflight": "redis_lock",
+          "rows": 20,
+          "request_id": "req_1a77b5b61533",
+          "error_code": null,
+          "ms": 842
+        }
+      ],
+      "residue_after": {
+        "node1": null,
+        "node2": null,
+        "node3": null
+      }
+    },
+    "two_of_three": {
+      "wall_ms": 945,
+      "summary": {
+        "total": 10,
+        "http_200": 10,
+        "rows_expected": 10,
+        "unique_request_ids": 10,
+        "x_cache": {
+          "HIT": 0,
+          "MISS": 1,
+          "LOCK_WAIT": 9,
+          "COALESCED": 0,
+          "BYPASS": 0,
+          "OTHER": 0
+        },
+        "singleflight": {
+          "redis_lock": 10
+        },
+        "latency_ms": {
+          "n": 10,
+          "min": 818,
+          "median": 832,
+          "p95": 878,
+          "max": 878,
+          "mean": 837.5
+        },
+        "errors": 0,
+        "error_codes": []
+      },
+      "db_trips_queries": 1,
+      "log_event_deltas": {
+        "cache_lock_unavailable": 0,
+        "cache_lock_timeout": 0,
+        "redlock_node_error": 2,
+        "cache_fill_failed": 0
+      },
+      "responses": [
+        {
+          "status": 200,
+          "x_cache": "LOCK_WAIT",
+          "meta_cache": "lock_wait",
+          "singleflight": "redis_lock",
+          "rows": 20,
+          "request_id": "req_2a88a582ceb6",
+          "error_code": null,
+          "ms": 833
+        },
+        {
+          "status": 200,
+          "x_cache": "MISS",
+          "meta_cache": "miss",
+          "singleflight": "redis_lock",
+          "rows": 20,
+          "request_id": "req_992dbcc74489",
+          "error_code": null,
+          "ms": 820
+        },
+        {
+          "status": 200,
+          "x_cache": "LOCK_WAIT",
+          "meta_cache": "lock_wait",
+          "singleflight": "redis_lock",
+          "rows": 20,
+          "request_id": "req_a24fb7897c49",
+          "error_code": null,
+          "ms": 835
+        },
+        {
+          "status": 200,
+          "x_cache": "LOCK_WAIT",
+          "meta_cache": "lock_wait",
+          "singleflight": "redis_lock",
+          "rows": 20,
+          "request_id": "req_709e2f1495dd",
+          "error_code": null,
+          "ms": 833
+        },
+        {
+          "status": 200,
+          "x_cache": "LOCK_WAIT",
+          "meta_cache": "lock_wait",
+          "singleflight": "redis_lock",
+          "rows": 20,
+          "request_id": "req_83edc2ce16bd",
+          "error_code": null,
+          "ms": 878
+        },
+        {
+          "status": 200,
+          "x_cache": "LOCK_WAIT",
+          "meta_cache": "lock_wait",
+          "singleflight": "redis_lock",
+          "rows": 20,
+          "request_id": "req_4f89508744ae",
+          "error_code": null,
+          "ms": 832
+        },
+        {
+          "status": 200,
+          "x_cache": "LOCK_WAIT",
+          "meta_cache": "lock_wait",
+          "singleflight": "redis_lock",
+          "rows": 20,
+          "request_id": "req_1d76491fa8cc",
+          "error_code": null,
+          "ms": 863
+        },
+        {
+          "status": 200,
+          "x_cache": "LOCK_WAIT",
+          "meta_cache": "lock_wait",
+          "singleflight": "redis_lock",
+          "rows": 20,
+          "request_id": "req_7bd9ca71a713",
+          "error_code": null,
+          "ms": 818
+        },
+        {
+          "status": 200,
+          "x_cache": "LOCK_WAIT",
+          "meta_cache": "lock_wait",
+          "singleflight": "redis_lock",
+          "rows": 20,
+          "request_id": "req_0a8c2ca0b262",
+          "error_code": null,
+          "ms": 831
+        },
+        {
+          "status": 200,
+          "x_cache": "LOCK_WAIT",
+          "meta_cache": "lock_wait",
+          "singleflight": "redis_lock",
+          "rows": 20,
+          "request_id": "req_a8ceb24d68cc",
+          "error_code": null,
+          "ms": 832
+        }
+      ],
+      "residue_after": {
+        "node1": null,
+        "node2": null
+      }
+    },
+    "one_of_three": {
+      "wall_ms": 875,
+      "summary": {
+        "total": 10,
+        "http_200": 10,
+        "rows_expected": 10,
+        "unique_request_ids": 10,
+        "x_cache": {
+          "HIT": 0,
+          "MISS": 2,
+          "LOCK_WAIT": 0,
+          "COALESCED": 8,
+          "BYPASS": 0,
+          "OTHER": 0
+        },
+        "singleflight": {
+          "none": 10
+        },
+        "latency_ms": {
+          "n": 10,
+          "min": 811,
+          "median": 812,
+          "p95": 813,
+          "max": 813,
+          "mean": 811.7
+        },
+        "errors": 0,
+        "error_codes": []
+      },
+      "db_trips_queries": 2,
+      "log_event_deltas": {
+        "cache_lock_unavailable": 10,
+        "cache_lock_timeout": 0,
+        "redlock_node_error": 2,
+        "cache_fill_failed": 0
+      },
+      "responses": [
+        {
+          "status": 200,
+          "x_cache": "COALESCED",
+          "meta_cache": "coalesced",
+          "singleflight": null,
+          "rows": 20,
+          "request_id": "req_289443348167",
+          "error_code": null,
+          "ms": 813
+        },
+        {
+          "status": 200,
+          "x_cache": "MISS",
+          "meta_cache": "miss",
+          "singleflight": null,
+          "rows": 20,
+          "request_id": "req_89a1351076f2",
+          "error_code": null,
+          "ms": 811
+        },
+        {
+          "status": 200,
+          "x_cache": "MISS",
+          "meta_cache": "miss",
+          "singleflight": null,
+          "rows": 20,
+          "request_id": "req_280cbdd74f94",
+          "error_code": null,
+          "ms": 811
+        },
+        {
+          "status": 200,
+          "x_cache": "COALESCED",
+          "meta_cache": "coalesced",
+          "singleflight": null,
+          "rows": 20,
+          "request_id": "req_51641046eaae",
+          "error_code": null,
+          "ms": 812
+        },
+        {
+          "status": 200,
+          "x_cache": "COALESCED",
+          "meta_cache": "coalesced",
+          "singleflight": null,
+          "rows": 20,
+          "request_id": "req_923a97c87aa9",
+          "error_code": null,
+          "ms": 811
+        },
+        {
+          "status": 200,
+          "x_cache": "COALESCED",
+          "meta_cache": "coalesced",
+          "singleflight": null,
+          "rows": 20,
+          "request_id": "req_77d7048f3de0",
+          "error_code": null,
+          "ms": 811
+        },
+        {
+          "status": 200,
+          "x_cache": "COALESCED",
+          "meta_cache": "coalesced",
+          "singleflight": null,
+          "rows": 20,
+          "request_id": "req_0a6bdf743961",
+          "error_code": null,
+          "ms": 812
+        },
+        {
+          "status": 200,
+          "x_cache": "COALESCED",
+          "meta_cache": "coalesced",
+          "singleflight": null,
+          "rows": 20,
+          "request_id": "req_f648269c9ece",
+          "error_code": null,
+          "ms": 812
+        },
+        {
+          "status": 200,
+          "x_cache": "COALESCED",
+          "meta_cache": "coalesced",
+          "singleflight": null,
+          "rows": 20,
+          "request_id": "req_33df707c5e2c",
+          "error_code": null,
+          "ms": 812
+        },
+        {
+          "status": 200,
+          "x_cache": "COALESCED",
+          "meta_cache": "coalesced",
+          "singleflight": null,
+          "rows": 20,
+          "request_id": "req_a46a82a5e1b3",
+          "error_code": null,
+          "ms": 812
+        }
+      ],
+      "residue_after": {
+        "node1": null
+      }
+    }
+  },
+  "checks": {
+    "three_of_three_all_http_200": true,
+    "three_of_three_all_rows_20": true,
+    "three_of_three_unique_request_ids": true,
+    "three_of_three_single_leader_one_db_query": true,
+    "three_of_three_followers_lock_wait": true,
+    "three_of_three_no_lock_residue": true,
+    "two_of_three_all_http_200": true,
+    "two_of_three_all_rows_20": true,
+    "two_of_three_unique_request_ids": true,
+    "two_of_three_still_single_leader_one_db_query": true,
+    "two_of_three_followers_lock_wait": true,
+    "two_of_three_no_unavailable_logs": true,
+    "two_of_three_no_timeout_logs": true,
+    "two_of_three_no_lock_residue_alive": true,
+    "one_of_three_all_http_200": true,
+    "one_of_three_all_rows_20": true,
+    "one_of_three_unique_request_ids": true,
+    "one_of_three_degrades_to_local_leaders": true,
+    "one_of_three_unavailable_logged": true,
+    "one_of_three_no_local_lock_meta": true,
+    "one_of_three_no_lock_residue_alive": true,
+    "general_log_equals_miss_3of3": true,
+    "general_log_equals_miss_2of3": true,
+    "general_log_equals_miss_1of3": true
+  },
+  "expectations": {
+    "redlock_works_with_all_nodes": true,
+    "redlock_tolerates_one_node_down": true,
+    "redlock_loses_protection_without_quorum": true,
+    "degradation_keeps_availability": true
+  },
+  "pass": true
+}

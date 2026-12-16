@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8"><title>31-redis-breakdown</title>
+<style>
+* { box-sizing: border-box; }
+html, body { margin: 0; padding: 0; background: #eef2f7; }
+body { font-family: "Segoe UI", "Microsoft YaHei", "PingFang SC", sans-serif; color: #0f172a; }
+.page { width: 1500px; padding: 38px 40px 40px; }
+.tag { display: inline-block; font: 600 13px/1 "Segoe UI", "Microsoft YaHei", sans-serif; letter-spacing: .08em;
+       color: #0b5cad; background: #dbeafe; border: 1px solid #bfdbfe; padding: 8px 12px; border-radius: 999px; }
+.tag.red { color: #92400e; background: #fef3c7; border-color: #fde68a; }
+h1 { font-size: 30px; line-height: 1.25; margin: 14px 0 6px; letter-spacing: -.01em; }
+.sub { margin: 0 0 18px; font-size: 15.5px; line-height: 1.6; color: #475569; }
+.term { background: #0b1220; border: 1px solid #1e293b; border-radius: 14px; overflow: hidden;
+        box-shadow: 0 18px 40px rgba(15,23,42,.16); }
+.term-bar { display: flex; align-items: center; height: 44px; padding: 0 18px; background: #111c2e; border-bottom: 1px solid #1e293b; }
+.dots { display: flex; gap: 8px; margin-right: 14px; }
+.dots i { width: 12px; height: 12px; border-radius: 50%; display: block; }
+.dots i:nth-child(1) { background: #f87171; } .dots i:nth-child(2) { background: #fbbf24; } .dots i:nth-child(3) { background: #34d399; }
+.term-title { font: 14px "Cascadia Mono", Consolas, monospace; color: #94a3b8; }
+pre.term-body { margin: 0; padding: 22px 26px 26px; color: #dbe5f1; background: #0b1220;
+    font-family: "Cascadia Mono", Consolas, "Microsoft YaHei", monospace; font-size: 17px; line-height: 1.58;
+    white-space: pre-wrap; overflow-wrap: anywhere; }
+pre.term-body .ln { display: block; min-height: 1em; }
+.ln.cmd { color: #7ee787; font-weight: 700; }
+.ln.comment { color: #9fb3c8; font-style: italic; }
+.ln.pass { color: #56d364; }
+.ln.fail { color: #ff7b72; font-weight: 700; }
+.ln.ok { color: #56d364; }
+.ln.warn { color: #f0a35e; }
+.ln.hit { color: #67e8f9; font-weight: 700; }
+.ln.dim { color: #8fa3b8; }
+.ln.exitok { color: #3fb950; }
+.ln.exitbad { color: #ff7b72; }
+.footer { display: flex; justify-content: space-between; gap: 18px; margin-top: 14px; font-size: 13px; color: #64748b; }
+.extra { margin-top: 16px; background: #ffffff; border: 1px solid #dbe3ee; border-radius: 14px; padding: 20px 24px 22px; box-shadow: 0 8px 22px rgba(15,23,42,.06); }
+.extra h2 { margin: 0 0 12px; font-size: 17px; color: #0f172a; }
+.extra .note { font-size: 13px; color: #64748b; margin-top: 10px; }
+pre.light { margin: 0; padding: 16px 18px; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 10px;
+    font-family: "Cascadia Mono", Consolas, "Microsoft YaHei", monospace; font-size: 15.5px; line-height: 1.6; color: #1e293b;
+    white-space: pre-wrap; overflow-wrap: anywhere; }
+table.md { width: 100%; border-collapse: collapse; font-size: 14.5px; margin: 6px 0 12px; }
+table.md th, table.md td { border: 1px solid #dbe3ee; padding: 7px 10px; text-align: left; }
+table.md th { background: #f1f5f9; font-weight: 700; }
+table.md td.num, table.md th.num { text-align: right; font-variant-numeric: tabular-nums; }
+.extra h3 { margin: 14px 0 6px; font-size: 15.5px; color: #1e3a8a; }
+.extra p { margin: 6px 0; font-size: 14.5px; line-height: 1.65; color: #334155; }
+.extra code { background: #eff6ff; color: #1d4ed8; padding: 1px 5px; border-radius: 4px; font-family: Consolas, monospace; font-size: 13.5px; }
+</style></head>
+<body><div class="page">
+  <div class="tag">真实命令输出转录 · 2026-12-16 · 31-redis-breakdown</div>
+  <h1>Redis 热 key 击穿实测：无保护 vs single-flight</h1>
+  <div class="sub">验收点：删除热 key + 真实表锁放大并发窗口（100 并发 × 5 轮）；MySQL 实际执行 trips 查询 500 → 5（-99.0%），全部 HTTP 200 且返回 20 条</div>
+  <div class="term">
+    <div class="term-bar"><div class="dots"><i></i><i></i><i></i></div>
+      <div class="term-title">bash — zhanglv-portfolio / 31-redis-breakdown.txt</div></div>
+    <pre class="term-body"><span class="ln">&#8203;</span><span class="ln">&gt; zhiyuan-portfolio@1.0.0 bench:redis</span><span class="ln">&gt; node scripts/bench-redis-breakdown.js</span><span class="ln">&#8203;</span><span class="ln">[bench:redis] 启动临时 API：无保护（CACHE_COALESCE=0） -&gt; http://127.0.0.1:3012</span><span class="ln">[bench:redis] unprotected 第 1/5 轮：wall=880.1ms, DB查询=100, X-Cache={"MISS":100}, 中位=850.93ms, P95=862.41ms, TTL=60s, all_ok=true</span><span class="ln">[bench:redis] unprotected 第 2/5 轮：wall=864.3ms, DB查询=100, X-Cache={"MISS":100}, 中位=838.6ms, P95=855.43ms, TTL=60s, all_ok=true</span><span class="ln">[bench:redis] unprotected 第 3/5 轮：wall=864.9ms, DB查询=100, X-Cache={"MISS":100}, 中位=844.18ms, P95=855.78ms, TTL=60s, all_ok=true</span><span class="ln">[bench:redis] unprotected 第 4/5 轮：wall=846.8ms, DB查询=100, X-Cache={"MISS":100}, 中位=824.02ms, P95=839ms, TTL=60s, all_ok=true</span><span class="ln">[bench:redis] unprotected 第 5/5 轮：wall=855ms, DB查询=100, X-Cache={"MISS":100}, 中位=832.55ms, P95=847.23ms, TTL=60s, all_ok=true</span><span class="ln">[bench:redis] 启动临时 API：单飞保护（CACHE_COALESCE=1） -&gt; http://127.0.0.1:3013</span><span class="ln">[bench:redis] coalesced 第 1/5 轮：wall=838ms, DB查询=1, X-Cache={"MISS":1,"COALESCED":99}, 中位=822.32ms, P95=826.66ms, TTL=60s, all_ok=true</span><span class="ln">[bench:redis] coalesced 第 2/5 轮：wall=840.8ms, DB查询=1, X-Cache={"MISS":1,"COALESCED":99}, 中位=826.2ms, P95=830.76ms, TTL=60s, all_ok=true</span><span class="ln">[bench:redis] coalesced 第 3/5 轮：wall=842.2ms, DB查询=1, X-Cache={"MISS":1,"COALESCED":99}, 中位=824.53ms, P95=833.89ms, TTL=60s, all_ok=true</span><span class="ln">[bench:redis] coalesced 第 4/5 轮：wall=848.7ms, DB查询=1, X-Cache={"MISS":1,"COALESCED":99}, 中位=832.48ms, P95=839.59ms, TTL=60s, all_ok=true</span><span class="ln">[bench:redis] coalesced 第 5/5 轮：wall=832.1ms, DB查询=1, X-Cache={"MISS":1,"COALESCED":99}, 中位=815.68ms, P95=821.47ms, TTL=60s, all_ok=true</span><span class="ln">[bench:redis] wrote <LOCAL_WORKSPACE>\evidence\redis-breakdown.md</span><span class="ln">{</span><span class="ln">  "generated_at": "2026-12-15T19:01:26.406Z",</span><span class="ln">  "concurrency": 100,</span><span class="ln">  "rounds": 5,</span><span class="ln">  "lock_hold_ms": 800,</span><span class="ln">  "unprotected": {</span><span class="ln">    "requests": 500,</span><span class="ln">    "x_cache": {</span><span class="ln">      "MISS": 500</span><span class="ln">    },</span><span class="ln">    "db_selects_total": 500,</span><span class="ln">    "latency_ms": {</span><span class="ln">      "n": 500,</span><span class="ln">      "min": 811.81,</span><span class="ln">      "median": 838.14,</span><span class="ln">      "p95": 858.15,</span><span class="ln">      "max": 862.98,</span><span class="ln">      "mean": 838.11</span><span class="ln">    }</span><span class="ln">  },</span><span class="ln">  "coalesced": {</span><span class="ln">    "requests": 500,</span><span class="ln">    "x_cache": {</span><span class="ln">      "MISS": 5,</span><span class="ln">      "COALESCED": 495</span><span class="ln">    },</span><span class="ln">    "db_selects_total": 5,</span><span class="ln">    "latency_ms": {</span><span class="ln">      "n": 500,</span><span class="ln">      "min": 809.34,</span><span class="ln">      "median": 824.25,</span><span class="ln">      "p95": 835.76,</span><span class="ln">      "max": 840.23,</span><span class="ln">      "mean": 824.4</span><span class="ln">    }</span><span class="ln">  },</span><span class="ln">  "comparison": {</span><span class="ln">    "db_selects_reduction_pct": 99,</span><span class="ln">    "median_latency_reduction_pct": 1.7,</span><span class="ln">    "p95_latency_reduction_pct": 2.6</span><span class="ln">  },</span><span class="ln">  "checks": {</span><span class="ln">    "all_http_200_and_20_rows": true,</span><span class="ln">    "unique_request_ids": true,</span><span class="ln">    "unprotected_all_miss": true,</span><span class="ln">    "unprotected_db_queries_equal_requests": true,</span><span class="ln">    "coalesced_one_leader_per_round": true,</span><span class="ln">    "coalesced_followers_share": true,</span><span class="ln">    "coalesced_db_queries_one_per_round": true,</span><span class="ln">    "coalesced_no_hit_fallback": true</span><span class="ln">  },</span><span class="ln">  "pass": true</span><span class="ln">}</span></pre>
+  </div>
+  <div class="footer"><span>原始文本：evidence/screenshots/raw/31-redis-breakdown.txt</span><span>截图文件：evidence/screenshots/31-redis-breakdown.png（未修改真实输出，仅做排版与换行）</span></div>
+  <div class="extra"><h2>对应 evidence/redis-breakdown.md 第 2 节（本次脚本自动写入）</h2><table class="md"><tr><th>模式</th><th>请求数</th><th>HTTP 状态</th><th>X-Cache 分布</th><th>MySQL 实际执行 trips 查询</th><th>平均每轮 DB 查询</th><th>HTTP 中位 ms</th><th>HTTP P95 ms</th><th>HTTP 最大 ms</th></tr><tr><td>无保护（CACHE_COALESCE=0）</td><td class="num">500</td><td>{"200":500}</td><td>{"MISS":500}</td><td class="num">500</td><td class="num">100</td><td class="num">838.14</td><td class="num">858.15</td><td class="num">862.98</td></tr><tr><td>单飞保护（CACHE_COALESCE=1）</td><td class="num">500</td><td>{"200":500}</td><td>{"MISS":5,"COALESCED":495}</td><td class="num">5</td><td class="num">1</td><td class="num">824.25</td><td class="num">835.76</td><td class="num">840.23</td></tr></table><div class="note">原始数据：evidence/screenshots/raw/31-redis-breakdown.txt；复现：npm run bench:redis。</div></div>
+</div></body></html>

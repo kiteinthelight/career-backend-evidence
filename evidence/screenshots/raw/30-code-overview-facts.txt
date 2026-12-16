@@ -1,0 +1,67 @@
+$ docker compose config --services
+mysql
+redis
+api
+
+$ grep -n "^app\.\(get\|post\)" mysql-api/server.js
+111:app.get('/api/health', wrap(async (req, res) => {
+160:app.get('/api/routes', wrap(async (req, res) => {
+193:app.get('/api/trips', wrap(async (req, res) => {
+252:app.post('/api/reservations', wrap(async (req, res) => {
+296:app.post('/api/assistant/tip', wrap(async (req, res) => {
+
+$ grep -n "CREATE TABLE\|CREATE INDEX\|UNIQUE KEY\|KEY idx\|INDEX idx" mysql-api/sql/01_schema.sql mysql-api/sql/03_indexes.sql
+mysql-api/sql/01_schema.sql:13:CREATE TABLE IF NOT EXISTS users (
+mysql-api/sql/01_schema.sql:20:  UNIQUE KEY uk_users_student_no (student_no)
+mysql-api/sql/01_schema.sql:23:CREATE TABLE IF NOT EXISTS shuttle_routes (
+mysql-api/sql/01_schema.sql:33:  UNIQUE KEY uk_routes_code (code),
+mysql-api/sql/01_schema.sql:34:  KEY idx_routes_kind (kind)
+mysql-api/sql/01_schema.sql:37:CREATE TABLE IF NOT EXISTS trips (
+mysql-api/sql/01_schema.sql:45:  KEY idx_trips_route_fk (route_id),
+mysql-api/sql/01_schema.sql:50:CREATE TABLE IF NOT EXISTS reservations (
+mysql-api/sql/01_schema.sql:58:  UNIQUE KEY uk_reservations_trip_seat (trip_id, seat_no),
+mysql-api/sql/01_schema.sql:59:  KEY idx_reservations_user_fk (user_id),
+mysql-api/sql/01_schema.sql:65:CREATE TABLE IF NOT EXISTS crowd_reports (
+mysql-api/sql/01_schema.sql:74:  KEY idx_reports_route_fk (route_id),
+mysql-api/sql/01_schema.sql:75:  KEY idx_reports_user_fk (user_id),
+mysql-api/sql/03_indexes.sql:10:CREATE INDEX idx_trips_route_depart ON trips (route_id, depart_at);
+mysql-api/sql/03_indexes.sql:11:CREATE INDEX idx_reservations_user_created ON reservations (user_id, created_at);
+mysql-api/sql/03_indexes.sql:12:CREATE INDEX idx_reports_route_reported ON crowd_reports (route_id, reported_at);
+
+$ find mysql-api scripts tests -maxdepth 3 -type f | sort
+mysql-api/cache.js
+mysql-api/config.js
+mysql-api/db.js
+mysql-api/lib/logger.js
+mysql-api/lib/ollama.js
+mysql-api/logs/.gitkeep
+mysql-api/scripts/seed.js
+mysql-api/server.js
+mysql-api/sql/01_schema.sql
+mysql-api/sql/03_indexes.sql
+scripts/bench-api.js
+scripts/bench-mysql-optimization.js
+scripts/bench-query.js
+scripts/incident-test.js
+scripts/init-db.js
+scripts/init-test-data.js
+scripts/verify-mysql.js
+scripts/verify.js
+tests/validation.test.js
+
+$ node -e "console.log(require('./package.json').scripts)"
+{
+  "start": "node server/server.js",
+  "dev": "node --watch server/server.js",
+  "init-db": "node scripts/init-db.js",
+  "init-test-data": "node scripts/init-test-data.js",
+  "bench:query": "node scripts/bench-query.js",
+  "bench:api": "node scripts/bench-api.js",
+  "incident": "node scripts/incident-test.js",
+  "verify": "node scripts/verify.js",
+  "test": "node --test tests/validation.test.js",
+  "start:mysql": "node mysql-api/server.js",
+  "seed:mysql": "node mysql-api/scripts/seed.js",
+  "bench:mysql": "node scripts/bench-mysql-optimization.js",
+  "verify:mysql": "node scripts/verify-mysql.js"
+}

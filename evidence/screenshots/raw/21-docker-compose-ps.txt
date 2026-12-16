@@ -1,0 +1,7 @@
+$ docker compose ps
+NAME            IMAGE                       COMMAND                   SERVICE   CREATED          STATUS                    PORTS
+zhanglv-api     zhiyuan-zhanglv-api:local   "docker-entrypoint.s…"   api       11 minutes ago   Up 11 minutes (healthy)   0.0.0.0:3001->3001/tcp, [::]:3001->3001/tcp
+zhanglv-mysql   mysql:8.0                   "docker-entrypoint.s…"   mysql     16 minutes ago   Up 16 minutes (healthy)   0.0.0.0:3307->3306/tcp, [::]:3307->3306/tcp
+zhanglv-redis   redis:7-alpine              "docker-entrypoint.s…"   redis     16 minutes ago   Up 16 minutes (healthy)   0.0.0.0:6380->6379/tcp, [::]:6380->6379/tcp
+
+[exit 0]

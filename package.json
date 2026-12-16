@@ -1,0 +1,36 @@
+{
+  "name": "zhiyuan-portfolio",
+  "version": "1.0.0",
+  "private": true,
+  "description": "纸鸢个人作品集：静态站点 + Node.js/Express 后端（SQLite 作品集增强 + MySQL8/Redis7 校园出行业务后端）",
+  "main": "server/server.js",
+  "scripts": {
+    "start": "node server/server.js",
+    "dev": "node --watch server/server.js",
+    "init-db": "node scripts/init-db.js",
+    "init-test-data": "node scripts/init-test-data.js",
+    "bench:query": "node scripts/bench-query.js",
+    "bench:api": "node scripts/bench-api.js",
+    "incident": "node scripts/incident-test.js",
+    "verify": "node scripts/verify.js",
+    "test": "node --test tests/validation.test.js tests/mysql-core.test.js tests/redis-lock.test.js tests/redlock.test.js",
+    "start:mysql": "node mysql-api/server.js",
+    "seed:mysql": "node mysql-api/scripts/seed.js",
+    "bench:mysql": "node scripts/bench-mysql-optimization.js",
+    "verify:mysql": "node scripts/verify-mysql.js",
+    "bench:redis": "node scripts/bench-redis-breakdown.js",
+    "incident:mysql": "node scripts/incident-mysql-504.js",
+    "bench:k6": "node scripts/run-k6-breakdown.js",
+    "exp:lock-failover": "node scripts/exp-redis-lock-failover.js",
+    "exp:redlock": "node scripts/exp-redlock.js"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "dependencies": {
+    "dotenv": "^16.4.7",
+    "express": "^4.21.2",
+    "mysql2": "^3.27.0",
+    "redis": "^4.7.1"
+  }
+}

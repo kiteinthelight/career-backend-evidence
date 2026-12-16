@@ -1,0 +1,26 @@
+$ docker exec -e MYSQL_PWD=zhanglv_pass zhanglv-mysql mysql -uzhanglv -D zhanglv --table -e "SHOW TABLES; SHOW INDEX FROM trips; EXPLAIN SELECT t.id, t.route_id, r.name AS route_name, DATE_FORMAT(t.depart_at, '%Y-%m-%d %H:%i:%s') AS depart_at, t.capacity, t.status FROM trips t JOIN shuttle_routes r ON r.id = t.route_id WHERE t.route_id = 7 AND t.depart_at >= '2026-12-20 00:00:00' AND t.depart_at < '2026-12-21 00:00:00' ORDER BY t.depart_at ASC LIMIT 20;"
++-------------------+
+| Tables_in_zhanglv |
++-------------------+
+| crowd_reports     |
+| reservations      |
+| shuttle_routes    |
+| trips             |
+| users             |
++-------------------+
++-------+------------+------------------------+--------------+-------------+-----------+-------------+----------+--------+------+------------+---------+---------------+---------+------------+
+| Table | Non_unique | Key_name               | Seq_in_index | Column_name | Collation | Cardinality | Sub_part | Packed | Null | Index_type | Comment | Index_comment | Visible | Expression |
++-------+------------+------------------------+--------------+-------------+-----------+-------------+----------+--------+------+------------+---------+---------------+---------+------------+
+| trips |          0 | PRIMARY                |            1 | id          | A         |      239760 |     NULL |   NULL |      | BTREE      |         |               | YES     | NULL       |
+| trips |          1 | idx_trips_route_fk     |            1 | route_id    | A         |          51 |     NULL |   NULL |      | BTREE      |         |               | YES     | NULL       |
+| trips |          1 | idx_trips_route_depart |            1 | route_id    | A         |          48 |     NULL |   NULL |      | BTREE      |         |               | YES     | NULL       |
+| trips |          1 | idx_trips_route_depart |            2 | depart_at   | A         |      239760 |     NULL |   NULL |      | BTREE      |         |               | YES     | NULL       |
++-------+------------+------------------------+--------------+-------------+-----------+-------------+----------+--------+------+------------+---------+---------------+---------+------------+
++----+-------------+-------+------------+-------+-------------------------------------------+------------------------+---------+-------+------+----------+-----------------------+
+| id | select_type | table | partitions | type  | possible_keys                             | key                    | key_len | ref   | rows | filtered | Extra                 |
++----+-------------+-------+------------+-------+-------------------------------------------+------------------------+---------+-------+------+----------+-----------------------+
+|  1 | SIMPLE      | r     | NULL       | const | PRIMARY                                   | PRIMARY                | 4       | const |    1 |   100.00 | NULL                  |
+|  1 | SIMPLE      | t     | NULL       | range | idx_trips_route_fk,idx_trips_route_depart | idx_trips_route_depart | 9       | NULL  |   60 |   100.00 | Using index condition |
++----+-------------+-------+------------+-------+-------------------------------------------+------------------------+---------+-------+------+----------+-----------------------+
+
+[exit 0]

@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Ollama 未启动时请求卡住：5 秒超时与结构化降级的排查记录 · 纸鸢的笔记</title>
+<meta name="description" content="用 TCP 黑洞复现 Ollama 挂起时无超时请求长期 pending 的问题，记录 5 秒超时修复后的 504 响应、debug_logs 落库与 app.log 日志证据。" />
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23FAF6ED'/%3E%3Cpath d='M16 7l7 6-7 12-7-12 7-6z' fill='none' stroke='%23C0894F' stroke-width='1.6' stroke-linejoin='round'/%3E%3Cpath d='M16 7v18M9 13h14' stroke='%23C0894F' stroke-width='1.1' opacity='.55'/%3E%3C/svg%3E" />
+<meta name="theme-color" content="#FAF6ED" />
+  <script>document.documentElement.classList.add("js");</script>
+<link rel="stylesheet" href="../assets/css/style.css" />
+</head>
+<body data-page="writing">
+
+<div class="ambient"></div>
+<div class="grid-lines"></div>
+<div class="cursor-glow" id="cursorGlow"></div>
+
+<header class="site-head">
+  <nav class="nav-inner">
+    <a class="brand" href="../index.html">
+      <i class="dot"></i>
+      <span>纸鸢</span>
+      <small>/ 2026</small>
+    </a>
+    <div class="nav-links">
+      <a href="../index.html" data-nav="home">HOME</a>
+      <a href="../about.html" data-nav="about">ABOUT</a>
+      <a href="../skills.html" data-nav="skills">SKILLS</a>
+      <a href="../works.html" data-nav="works">WORKS</a>
+      <a href="../writing.html" data-nav="writing">WRITING</a>
+    </div>
+    <div class="nav-actions">
+      <button class="nav-toggle" aria-label="打开菜单" aria-expanded="false"><span></span></button>
+    </div>
+  </nav>
+</header>
+
+<main class="page">
+
+  <article class="wrap" style="padding-top: 64px;">
+    <div class="crumbs">
+      <a href="../writing.html" style="color: var(--muted);">WRITING</a>
+      <span style="opacity:.4">/</span> <b>DEBUG</b>
+    </div>
+
+    <p class="eyebrow">故障复盘</p>
+    <h1 class="sec-title" style="font-size: clamp(26px, 4vw, 40px); letter-spacing: -0.8px;">
+      Ollama 未启动时请求卡住：5 秒超时与结构化降级的排查记录
+    </h1>
+
+    <div class="article-meta">
+      <span>2026 · 12 · 14</span>
+      <span>约 9 min 阅读</span>
+      <span>Ollama / 超时 / 日志</span>
+      <span style="color: var(--green);">已发布</span>
+    </div>
+
+    <div class="article">
+
+      <p>
+        这个作品集有一个默认隐藏的 AI 调试面板：截图后把页面交给本机 Ollama 的视觉模型，让它指出布局问题。
+        它原来由浏览器直接请求 <code>localhost:11434/api/chat</code>，没有超时控制。
+        如果 Ollama 没启动，或者连上了却迟迟不响应，面板就会一直停在「加载中」。
+      </p>
+      <p>
+        这次给站点加后端代理时，我把这条链路当成一个真实故障来排查：先复现「挂起」，再验证 5 秒超时降级是否真的生效。
+      </p>
+
+      <h2>一、现象与根因</h2>
+      <ul>
+        <li><strong>前端：</strong><code>fetch</code> 没有 <code>AbortController</code> 超时，也没有结构化错误展示，只能等浏览器/系统网络层超时。</li>
+        <li><strong>后端初版风险：</strong>如果代理只写 <code>await fetch(ollama)</code>，同样没有截止时间；上游挂起时，请求会一直占着连接，日志也看不出是「上游慢」还是「服务坏了」。</li>
+        <li><strong>健康检查：</strong>若健康检查无限等待 Ollama，整个 <code>/api/health</code> 也会被拖住，无法反映「数据库正常、AI 降级」的真实状态。</li>
+      </ul>
+
+      <h2>二、没有真实 Ollama，怎么复现</h2>
+      <p>
+        本机没有启动 Ollama，直接访问 <code>127.0.0.1:11434</code> 会立刻 <code>ECONNREFUSED</code>，
+        这能验证「端口不可达」，但模拟不了「连接建立后不响应」。
+        所以 <code>scripts/incident-test.js</code> 启动了一个 TCP 黑洞端口：接受连接，但不返回任何 HTTP 响应。
+      </p>
+      <pre><code>npm run incident</code></pre>
+      <p>
+        修复前复现：向黑洞端口发送与旧版前端相同的 <code>/api/chat</code> 请求，不设置超时，最多观察 8 秒。
+        实测观察窗口 8000 ms，实际等到 8039 ms 请求仍然 pending，最后被实验主动 abort 清理。
+        这证明「无超时保护时请求不会自己给出结构化错误」；8 秒只是实验上限，不是请求只会卡 8 秒。
+      </p>
+
+      <h2>三、修复动作</h2>
+      <ol>
+        <li>
+          <strong>后端超时：</strong><code>server/lib/ollama.js</code> 用 <code>AbortController</code> + <code>setTimeout</code>
+          包住整个上游请求（连接、响应头、响应体读取），默认 <code>OLLAMA_TIMEOUT_MS=5000</code>。
+        </li>
+        <li>
+          <strong>结构化降级：</strong>超时返回 HTTP 504 + <code>OLLAMA_TIMEOUT</code>；端口不可达返回 HTTP 503 +
+          <code>OLLAMA_UNAVAILABLE</code>。响应里都有 <code>request_id</code>、<code>error</code> 与 <code>fallback.mode="static"</code>。
+        </li>
+        <li>
+          <strong>可追踪：</strong>每次请求写入 <code>debug_logs</code>（状态、耗时、脱敏后的 prompt 摘要），
+          访问日志与降级事件写入 <code>server/logs/app.log</code>。
+        </li>
+        <li>
+          <strong>健康检查独立超时：</strong><code>/api/health</code> 用 1200 ms 探测 Ollama；不可达时返回 200 +
+          <code>status:"degraded"</code>，而不是整体失败。
+        </li>
+        <li>
+          <strong>前端降级：</strong><code>ai-debug.js</code> 优先调用 <code>/api/ai/debug</code>，显示 loading、请求 ID 与错误码；
+          后端整体不可达时回退到原本地 Ollama 直连。
+        </li>
+      </ol>
+
+      <h2>四、修复后的真实现场</h2>
+      <p><strong>场景 A：Ollama 端口不可达（真实未启动的等效模拟）</strong></p>
+      <ul>
+        <li>HTTP 状态：<strong>503</strong></li>
+        <li>错误码：<code>OLLAMA_UNAVAILABLE</code></li>
+        <li>端到端耗时：<strong>25.5 ms</strong>，没有挂起</li>
+      </ul>
+
+      <p><strong>场景 B：Ollama 挂起（TCP 黑洞）</strong></p>
+      <ul>
+        <li>请求 <code>POST /api/ai/debug</code> 返回 HTTP <strong>504</strong>，错误码 <code>OLLAMA_TIMEOUT</code>。</li>
+        <li>端到端实测耗时：<strong>5032.8 ms</strong>，落在 5 秒超时附近。</li>
+        <li><code>/api/health</code> 在约 1202.8 ms 后返回 <code>degraded</code>，<code>ollama.error_code="TIMEOUT"</code>，数据库仍为 <code>ok</code>。</li>
+        <li><code>GET /api/debug/logs</code> 能查到同 <code>request_id</code> 的记录：<code>status="timeout"</code>、<code>latency_ms=5008</code>。</li>
+        <li>同一时间请求 <code>GET /api/works?tech=Node&amp;limit=2</code> 仍返回 HTTP 200 和 2 条数据。</li>
+      </ul>
+      <pre><code>{"ts":"2026-12-15T12:50:11.210Z","level":"warn","event":"ai_debug_degraded",
+ "request_id":"req_fe8c014efa1e","code":"OLLAMA_TIMEOUT","status":504,
+ "model":"llava","latency_ms":5008.4,"log_id":1}
+{"ts":"2026-12-15T12:50:11.211Z","level":"info","event":"request",
+ "request_id":"req_fe8c014efa1e","method":"POST","path":"/api/ai/debug",
+ "status":504,"duration_ms":5028.8}</code></pre>
+      <p>
+        这两行日志来自 <code>server/logs/app.log</code>，用同一个 <code>request_id</code> 可以把「降级事件」和「访问记录」串起来。
+        完整响应 JSON、黑洞端口连接数、复现步骤见 <code>evidence/incident-ollama-timeout.md</code>。
+      </p>
+
+      <h2>五、还没验证的部分</h2>
+      <p>
+        真实 Ollama 成功返回模型回复的路径<strong>尚未实测</strong>：本机没有启动 Ollama，也没有拉取 <code>llava</code> 等模型。
+        我验证的是超时、不可达、日志落库、其他接口不受影响这几条降级链路，不会把模拟数据说成真实模型调用。
+      </p>
+      <p>
+        下一步：在装有 Ollama 的机器上执行 <code>ollama pull llava</code>，用同样的 curl 请求确认返回
+        <code>ok:true</code> 与 <code>data.reply</code>，再打开 <code>/?debug=1</code> 面板补一张真实会话截图。
+        生产化还需要熔断、并发上限和重试退避，当前版本只做最小可用的超时与降级。
+      </p>
+
+    </div>
+
+    <div class="article-foot">
+      <a class="btn is-quiet" href="../writing.html">← 返回笔记列表</a>
+      <span style="font-family: var(--mono); font-size: 11px; color: var(--muted);">
+        WRITTEN BY 纸鸢 · 转载请注明出处
+      </span>
+    </div>
+  </article>
+
+</main>
+
+<footer class="site-foot">
+  <div class="wrap">
+    <div class="foot-bottom" style="margin-top: 0; border-top: 0;">
+      <span>© <span data-year>2026</span> 纸鸢</span>
+      <span>VANILLA HTML / CSS / JS · GITHUB PAGES</span>
+    </div>
+  </div>
+  <!-- 页脚草地：三层草叶，滚动到页脚时依次长出来 -->
+  <div class="grass-field" aria-hidden="true">
+    <span class="grass-row is-far"><i></i></span>
+    <span class="grass-row is-mid"><i></i></span>
+    <span class="grass-row is-near"><i></i></span>
+  </div>
+</footer>
+
+<script src="../assets/js/main.js"></script>
+<script src="../assets/js/config.js"></script>
+<script src="../assets/js/ai-debug.js"></script>
+</body>
+</html>
