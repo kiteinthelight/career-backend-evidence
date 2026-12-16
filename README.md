@@ -4,10 +4,11 @@
 >
 > - 本项目是**全国大学生职业规划大赛成长赛道（后端开发工程师）项目证据包**：静态作品集页面 + MySQL 8 / Redis 7 / Express 后端 + 可复现的实验证据。静态站点可直接通过 **GitHub Pages** 浏览（纯静态、无需后端）；后端不随 Pages 运行，需在**本地用 Docker** 启动。
 > - 文中所有性能、压测与排查数据均来自**本机脚本实测**，属单机回环 / 受控实验，合成种子数据与实验边界已在 `evidence/` 中标注，**不代表生产环境，也不写“生产已上线”**。
-> - 文中出现的 `zhanglv_pass`、`root_pass_change_me` 等口令与 `your@email.com` 均为**仅本地演示**的默认占位，不是真实凭据或真实邮箱；公开部署时请用环境变量覆盖，切勿复用。
+> - 文中出现的 `zhanglv_pass`、`root_pass_change_me` 等口令与示例邮箱均为**仅本地演示**的默认占位，不是真实凭据或真实邮箱；公开部署时请用环境变量覆盖，切勿复用。
 > - 公开版**未包含**真实证书原图与含个人信息的表格/材料：`evidence/screenshots/15-award-chuanzhibei.jpg`、`16-award-career-planning.jpg`、`acceptance-2026-12-16.xlsx`、`raw/15-16-award-processing.json`、`materials/career-report-body.md`、`materials/ppt-p13-p19.md`，待本人确认是否公开或脱敏后再补；相关隐私说明文字也已做隐去处理。
-> - 证据文档（`.md` / `.html` / `.txt`）中的本机用户目录路径已脱敏为 `<LOCAL_USER>`，本机工作区路径已脱敏为 `<LOCAL_WORKSPACE>`。注意：`evidence/screenshots/` 下 **26、27、28、31、32 号 PNG 截图**的画面像素里仍可见脱敏前的本机路径（28 为用户目录，26/27/31/32 为工作区目录），位图无法文本替换；如要求彻底去除，可在本地用脱敏后的 `html/` 重新截图或做遮挡。
+> - 证据文档（`.md` / `.html` / `.txt`）中的本机用户目录路径已脱敏为 `<LOCAL_USER>`，本机工作区路径已脱敏为 `<LOCAL_WORKSPACE>`；`evidence/screenshots/` 下 **26、27、28、31、32 号 PNG 截图**已用脱敏后的 `html/` 重新导出替换（2026-12-16），位图中不再出现脱敏前的本机路径（`html/` 中占位符的尖括号已做 HTML 转义，位图里显示为 `<LOCAL_USER>` / `<LOCAL_WORKSPACE>`）。
 > - 仓库地址：https://github.com/kiteinthelight/career-backend-evidence
+> - 在线访问（GitHub Pages）：https://kiteinthelight.github.io/career-backend-evidence/
 
 一套**纯原生**（HTML + CSS + JavaScript）的多页面个人作品集站点，外加一个**可选**的 Node.js + Express + SQLite 后端。
 暖调胶片质感、米白纸底、低饱和的暖黄与淡青，标题用楷体，动效像风一样慢。
@@ -223,8 +224,8 @@ assets/js/config.js    可选后端地址配置（apiBase / backend）
 - [ ] **传智杯省赛优秀奖**：证书照片/扫描件 → 建议放 `evidence/screenshots/award-chuanzhibei.jpg`，并在报告里写明赛项、年份、奖项级别。
 - [ ] **院职规赛三等奖**：证书照片/扫描件 → 建议放 `evidence/screenshots/award-career-planning.jpg`。
 - [x] **GitHub 仓库地址**：各页导航与页脚的 GitHub 占位链接已统一指向 `https://github.com/kiteinthelight/career-backend-evidence`，并移除了对应的 `data-placeholder` 属性（项目卡片上的「源码 / 仓库」暂统一指向本仓库根目录）。
-- [ ] **真实邮箱 / 微信号**：替换 `your@email.com` 与页脚微信占位，并删掉对应 `data-placeholder`。
-- [ ] **线上部署链接与截图**：GitHub Pages / Render / Railway / Fly.io 实际地址；未实际部署前不要写“已上线”。
+- [x] **联系区占位已清理（2026-12-16）**：各页页脚的 Email 与微信占位行已删除，页脚 Contact 栏仅保留 GitHub 链接；正文中的邮件入口改为 GitHub 主页链接 `https://github.com/kiteinthelight`，对应 `data-placeholder` 已一并移除。未编造真实邮箱或微信号。
+- [x] **线上部署地址**：GitHub Pages 已上线，地址 `https://kiteinthelight.github.io/career-backend-evidence/`（main 分支 `/` 目录）；Render / Railway / Fly.io 未部署。
 - [ ] **Docker 构建与运行截图**：在有 Docker 的机器执行 `evidence/deployment.md` 的命令后补图；当前本机未实测。
 - [ ] **Ollama 真实调用截图**：启动 `ollama serve` 并拉取模型后，用 `curl` 与 `/?debug=1` 面板各截一张；当前只实测了不可达/超时降级。
 
@@ -399,7 +400,7 @@ python -m http.server 5500 --bind 0.0.0.0
 | 要改的东西 | 位置 | 说明 |
 | --- | --- | --- |
 | 名字 `纸鸢` / `Paper Kite` | 各页 `.brand`、`.hero-title`、页脚、`<title>` | 全局搜索 `纸鸢` 与 `Paper Kite` |
-| 邮箱 `your@email.com` | 各页 `.foot-col`、正文链接 | 全局搜索 `your@email.com` |
+| 联系方式 | 各页 `.foot-col` Contact 栏、正文链接 | 已清理：页脚 Email 与微信行已删除，仅保留 GitHub；正文邮件入口已改指 GitHub 主页 `https://github.com/kiteinthelight` |
 | GitHub 地址 | 各页导航右侧按钮与页脚 | 已指向本仓库 `https://github.com/kiteinthelight/career-backend-evidence` |
 | 学校/专业/年级 | `index.html` 的 `.hero-status`、`about.html` 的 `.fact-list` | 目前是闽南师范大学 2026 级软件工程 |
 | 技能条数值 | `skills.html` 的 `<i style="width: 82%">` | 同时改旁边显示的百分比文字 |
@@ -408,24 +409,24 @@ python -m http.server 5500 --bind 0.0.0.0
 | 首页主视觉 | `assets/img/hero-kite.jpg` | 换成你自己的照片；CSS 里改 `--hero` 或直接替换同名文件即可 |
 | 草稿文章 | `writing.html` 的 `.post.is-draft` | 有五篇挂着「未发布」，没有正文可跳 |
 
-> 提示：用 VS Code 的全局搜索（Ctrl+Shift+F）搜 `your@email.com`、`纸鸢`、`Paper Kite` 能一次找全。
+> 提示：用 VS Code 的全局搜索（Ctrl+Shift+F）搜 `纸鸢`、`Paper Kite`、`data-placeholder` 能一次找全。
 
 ### 关于「点了没反应的链接」
 
-页脚的联系方式、项目卡片上的「源码 / 案例详情」、`writing.html` 里那几篇草稿，现在都还没有真实地址。
+项目卡片上的「案例详情」、`writing.html` 里那几篇草稿，现在都还没有真实地址（页脚联系方式已只保留 GitHub 链接）。
 以前它们被点开时，要么跳回页面顶部，要么新开一个空白标签页 —— 看着就像链接坏了。
 
-所以全站这些 `<a>` 上都带了一个标记（GitHub 链接已替换为本仓库并移除了该标记，下面是仍为占位的邮箱示例）：
+所以全站这些 `<a>` 上都带了一个标记（GitHub 链接与联系区已清理并移除了对应标记，下面是草稿文章占位的示例）：
 
 ```html
-<a data-placeholder="邮箱还没有替换成你自己的" href="mailto:your@email.com">Email</a>
+<a class="post is-draft" data-placeholder="这篇还在写，写完才会放出来" href="#">
 ```
 
 `assets/js/main.js` 里的 `initPlaceholders()` 会把点击拦下来，在屏幕底部浮一条说明，告诉你缺的是什么，
 而不是让链接装死。鼠标移上去光标也会变成「帮助」形状，先给一点暗示。
 
 **你把真实地址填进去以后，顺手把 `data-placeholder` 这个属性删掉**，它就恢复成正常链接了。
-GitHub 地址已按此处理；其余占位（邮箱、微信号、未发布文章、案例详情页）仍有 21 处，可用 VS Code 全局搜索 `data-placeholder` 一次找全。
+GitHub 地址与联系区已按此处理；其余占位仅剩「未发布文章」（`writing.html` 5 处）与「案例详情页」（`works.html` 1 处）共 6 处 HTML 属性，另有 `assets/js/main.js`、`assets/css/style.css` 中的逻辑引用与 README 说明文字，可用 VS Code 全局搜索 `data-placeholder` 一次找全。
 
 
 ---
