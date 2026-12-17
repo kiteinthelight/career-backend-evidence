@@ -1,0 +1,83 @@
+name: Deploy GitHub Pages
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Validate repository tree (forbidden paths)
+        shell: bash
+        run: |
+          set -euo pipefail
+          PATTERN='(^|/)_private(/|$)|(^|/)_preview(/|$)|^deliverables-v2/scripts/|cert-originals|publish-checklist|答辩携带清单|(^|/)15-award-|(^|/)16-award-|\.miora$|\.sqlite(-wal|-shm)?$|\.zip$|(^|/)SOURCES\.md$|(^|/)\.env$|(^|/)\.env\.local$'
+          if git ls-files | grep -nEi "$PATTERN"; then
+            echo "::error::检测到禁止发布的文件路径（见上方列表），已中止构建与部署。请从仓库移除后再推送。"
+            exit 1
+          fi
+          echo "仓库树校验通过：无禁止发布的路径。"
+
+      - name: Stage public site (whitelist only)
+        shell: bash
+        run: |
+          set -euo pipefail
+          SITE_DIR="_site"
+          rm -rf "$SITE_DIR"
+          mkdir -p "$SITE_DIR"
+          # 白名单：只复制公开站点的入口文件与公开目录，不做整库复制
+          for f in index.html about.html works.html skills.html writing.html 404.html README.md .nojekyll; do
+            if [ -f "$f" ]; then cp -a "$f" "$SITE_DIR/"; fi
+          done
+          for d in assets posts evidence deliverables-v2 materials; do
+            if [ -d "$d" ]; then cp -a "$d" "$SITE_DIR/"; fi
+          done
+          echo "SITE_DIR=$SITE_DIR" >> "$GITHUB_ENV"
+
+      - name: Validate staged artifact (forbidden paths)
+        shell: bash
+        run: |
+          set -euo pipefail
+          PATTERN='(^|/)_private(/|$)|(^|/)_preview(/|$)|^deliverables-v2/scripts/|cert-originals|publish-checklist|答辩携带清单|(^|/)15-award-|(^|/)16-award-|\.miora$|\.sqlite(-wal|-shm)?$|\.zip$|(^|/)SOURCES\.md$|(^|/)\.env$|(^|/)\.env\.local$'
+          if (cd "$SITE_DIR" && find . -type f | sed 's|^\./||' | grep -nEi "$PATTERN"); then
+            echo "::error::部署产物中发现禁止发布的路径，已中止上传（不会进入 Pages 产物）。"
+            exit 1
+          fi
+          echo "部署产物校验通过。"
+          echo "文件数：$(find "$SITE_DIR" -type f | wc -l)"
+          du -sh "$SITE_DIR"
+
+      - name: Setup Pages
+        uses: actions/configure-pages@v5
+
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: ${{ env.SITE_DIR }}
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4

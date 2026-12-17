@@ -28,3 +28,16 @@ evidence/screenshots/acceptance-2026-12-16.xlsx
 evidence/screenshots/raw/15-16-award-processing.json
 materials/career-report-body.md
 materials/ppt-p13-p19.md
+
+# GitHub Pages 由 Actions 白名单构建（产物目录不提交）
+_site/
+# 私有/内部材料：即使误复制进公开仓库也拒绝跟踪（纵深防御，切勿 force-add）
+deliverables-v2/_private/
+deliverables-v2/_preview/
+deliverables-v2/scripts/
+**/_private/
+**/_preview/
+*.miora
+SOURCES.md
+cert-originals*
+*答辩携带清单*
