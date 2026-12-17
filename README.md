@@ -9,6 +9,7 @@
 > - 证据文档（`.md` / `.html` / `.txt`）中的本机用户目录路径已脱敏为 `<LOCAL_USER>`，本机工作区路径已脱敏为 `<LOCAL_WORKSPACE>`；`evidence/screenshots/` 下 **26、27、28、31、32 号 PNG 截图**已用脱敏后的 `html/` 重新导出替换（2026-12-16），位图中不再出现脱敏前的本机路径（`html/` 中占位符的尖括号已做 HTML 转义，位图里显示为 `<LOCAL_USER>` / `<LOCAL_WORKSPACE>`）。
 > - 仓库地址：https://github.com/kiteinthelight/career-backend-evidence
 > - 在线访问（GitHub Pages）：https://kiteinthelight.github.io/career-backend-evidence/
+> - 答辩材料（2026-12-17 更新）：`deliverables-v2/ppt-v2-draft.pptx`（24 页可编辑 PPT）与同步文案 `deliverables-v2/ppt-24-pages-v2.md`、`report-outline-v2.md`、`old-new-mapping.md`。
 
 一套**纯原生**（HTML + CSS + JavaScript）的多页面个人作品集站点，外加一个**可选**的 Node.js + Express + SQLite 后端。
 暖调胶片质感、米白纸底、低饱和的暖黄与淡青，标题用楷体，动效像风一样慢。
