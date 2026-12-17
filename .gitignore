@@ -41,3 +41,11 @@ deliverables-v2/scripts/
 SOURCES.md
 cert-originals*
 *答辩携带清单*
+# deliverables-v2 内部文档：不随公开仓库跟踪（仅保留 README.md / report-outline-v2.md / assets/supplement/README.md）
+deliverables-v2/missing-list.md
+deliverables-v2/handoff-summary-v2.md
+deliverables-v2/change-log-v2-visual.md
+deliverables-v2/privacy-anonymity-check.md
+deliverables-v2/ppt-24-pages-v2.md
+deliverables-v2/reference-notes.md
+deliverables-v2/old-new-mapping.md
