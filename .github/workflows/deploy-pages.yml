@@ -45,9 +45,23 @@ jobs:
           for f in index.html about.html works.html skills.html writing.html 404.html README.md .nojekyll; do
             if [ -f "$f" ]; then cp -a "$f" "$SITE_DIR/"; fi
           done
-          for d in assets posts evidence deliverables-v2 materials; do
+          for d in assets posts evidence materials; do
             if [ -d "$d" ]; then cp -a "$d" "$SITE_DIR/"; fi
           done
+
+          # deliverables-v2 只发布公开白名单：PPT、公开 README/大纲、公开图片；不整目录复制
+          mkdir -p "$SITE_DIR/deliverables-v2"
+          for f in ppt-v2-draft.pptx README.md report-outline-v2.md; do
+            if [ -f "deliverables-v2/$f" ]; then cp -a "deliverables-v2/$f" "$SITE_DIR/deliverables-v2/"; fi
+          done
+          if [ -d "deliverables-v2/assets" ]; then
+            cp -a "deliverables-v2/assets" "$SITE_DIR/deliverables-v2/"
+          fi
+          # assets 下只保留 supplement/README.md；其余 .md 内部文档一律不进入产物
+          find "$SITE_DIR/deliverables-v2" -type f -name '*.md' \
+            ! -path "$SITE_DIR/deliverables-v2/README.md" \
+            ! -path "$SITE_DIR/deliverables-v2/report-outline-v2.md" \
+            ! -path "$SITE_DIR/deliverables-v2/assets/supplement/README.md" -delete
           echo "SITE_DIR=$SITE_DIR" >> "$GITHUB_ENV"
 
       - name: Validate staged artifact (forbidden paths)
@@ -59,7 +73,15 @@ jobs:
             echo "::error::部署产物中发现禁止发布的路径，已中止上传（不会进入 Pages 产物）。"
             exit 1
           fi
+          # deliverables-v2 下只允许 3 个公开 .md；其余内部文档出现即中止
+          MD_ALLOW='^deliverables-v2/(README\.md|report-outline-v2\.md|assets/supplement/README\.md)$'
+          if (cd "$SITE_DIR" && find deliverables-v2 -type f -name '*.md' | sort | grep -vE "$MD_ALLOW"); then
+            echo "::error::部署产物中出现了未列入公开白名单的 deliverables-v2 文档，已中止上传。"
+            exit 1
+          fi
           echo "部署产物校验通过。"
+          echo "公开的 deliverables-v2 文档："
+          (cd "$SITE_DIR" && find deliverables-v2 -type f -name '*.md' | sort)
           echo "文件数：$(find "$SITE_DIR" -type f | wc -l)"
           du -sh "$SITE_DIR"
 
